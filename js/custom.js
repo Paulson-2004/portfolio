@@ -593,19 +593,27 @@
     /* ---------- Certificate filters & lightbox carousel ---------- */
     const certGrid = document.getElementById('certificate-grid');
     const certCards = certGrid ? Array.from(certGrid.querySelectorAll('.certificate-card')) : [];
-    const certFilterBtns = Array.from(document.querySelectorAll('[data-cert-filter]'));
+    const certFilterBtns = Array.from(document.querySelectorAll('.cert-filters [data-cert-filter]'));
     const certFilterStatus = document.getElementById('cert-filter-status');
 
     const applyCertFilter = (filterKey) => {
       if (!certCards.length) return;
-      const key = filterKey || 'all';
+      const key = (filterKey || 'all').toLowerCase();
       let visibleCount = 0;
 
+      if (key !== 'all') {
+        const certToolbar = document.querySelector('.cert-toolbar.reveal');
+        if (certToolbar) certToolbar.classList.add('is-visible');
+      }
+
       certCards.forEach((card) => {
-        const cats = (card.dataset.certCategory || '').split(/\s+/).filter(Boolean);
+        const cats = (card.dataset.certCategory || '').toLowerCase().split(/\s+/).filter(Boolean);
         const matches = key === 'all' || cats.includes(key);
         card.hidden = !matches;
-        if (matches) visibleCount += 1;
+        if (matches) {
+          if (key !== 'all') card.classList.add('is-visible');
+          visibleCount += 1;
+        }
       });
 
       certFilterBtns.forEach((btn) => {
@@ -786,11 +794,18 @@
           btn.setAttribute('aria-pressed', String(btn.dataset.projectFilter === 'all'));
         });
       } else if (mode === 'skill' && skillKey) {
+        const normalizedKey = skillKey.toLowerCase();
+        const projectsSection = document.getElementById('projects');
+        if (projectsSection) {
+          projectsSection.querySelectorAll('.section-head.reveal, .project-toolbar.reveal').forEach((el) => {
+            el.classList.add('is-visible');
+          });
+        }
         projectGrid.classList.add('is-filtered');
         const matchedCards = [];
         projectCards.forEach((card) => {
-          const skills = (card.dataset.skills || '').split(/\s+/).filter(Boolean);
-          const matches = skills.includes(skillKey);
+          const skills = (card.dataset.skills || '').toLowerCase().split(/\s+/).filter(Boolean);
+          const matches = skills.includes(normalizedKey);
           card.hidden = !matches;
           if (matches) {
             card.classList.add('is-visible');
