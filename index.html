@@ -47,9 +47,12 @@
       root.style.colorScheme = resolved;
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', resolved === 'dark' ? '#12151a' : '#fafafa');
+      setTimeout(function () {
+        if (!root.classList.contains('reveal-ready')) root.classList.remove('js');
+      }, 1500);
     }());
   </script>
-  <link href="css/style.css?v=20261202-2" rel="stylesheet">
+  <link href="css/style.css?v=20261202-3" rel="stylesheet">
   <title>Paulson J | Java Full Stack Developer &amp; Software Developer</title>
   <script type="application/ld+json">
   {
@@ -1501,6 +1504,6 @@
     </div>
   </dialog>
 
-  <script src="js/custom.js?v=20261202-2" defer></script>
+  <script src="js/custom.js?v=20261202-3" defer></script>
 </body>
 </html>

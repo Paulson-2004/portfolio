@@ -15,6 +15,11 @@
 
     if (year) year.textContent = new Date().getFullYear();
 
+    const reducedMotionQuery = window.matchMedia
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : null;
+    const prefersReducedMotion = () => Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+
     /* ---------- 3-mode theme manager (Dark default / Light / System) ---------- */
     const THEME_KEY = 'portfolio_theme_v1';
     const THEME_MODES = ['dark', 'light', 'system'];
@@ -77,10 +82,18 @@
     applyTheme(currentMode);
 
     if (themeToggle) {
+      let themeSwitchTimer = null;
       themeToggle.addEventListener('click', () => {
         const nextMode = THEME_MODES[(THEME_MODES.indexOf(currentMode) + 1) % THEME_MODES.length];
         writeStoredMode(nextMode);
         applyTheme(nextMode);
+        if (!prefersReducedMotion()) {
+          themeToggle.classList.remove('is-switching');
+          void themeToggle.offsetWidth;
+          themeToggle.classList.add('is-switching');
+          if (themeSwitchTimer) clearTimeout(themeSwitchTimer);
+          themeSwitchTimer = setTimeout(() => themeToggle.classList.remove('is-switching'), 220);
+        }
       });
     }
 
@@ -215,13 +228,31 @@
       if (!el.parentElement) return;
       const siblings = Array.from(el.parentElement.children).filter((child) => child.classList.contains('reveal'));
       const index = siblings.indexOf(el);
-      if (index > 0) el.style.setProperty('--reveal-delay', `${Math.min(index, 4) * 70}ms`);
+      if (index > 0) el.style.setProperty('--reveal-delay', `${Math.min(index, 4) * 55}ms`);
     });
-    if ('IntersectionObserver' in window) {
-      const revealObserver = new IntersectionObserver(
+
+    const revealAllImmediately = () => {
+      revealEls.forEach((el) => el.classList.add('is-visible'));
+    };
+
+    let revealObserver = null;
+    const revealVisibleAndAbove = () => {
+      const vh = window.innerHeight || root.clientHeight;
+      revealEls.forEach((el) => {
+        if (el.classList.contains('is-visible')) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.height > 0 && rect.top < vh * 0.96) {
+          el.classList.add('is-visible');
+          if (revealObserver) revealObserver.unobserve(el);
+        }
+      });
+    };
+
+    if ('IntersectionObserver' in window && !prefersReducedMotion()) {
+      revealObserver = new IntersectionObserver(
         (entries, observer) => {
           entries.forEach((entry) => {
-            if (entry.isIntersecting) {
+            if (entry.isIntersecting || (entry.boundingClientRect.height > 0 && entry.boundingClientRect.top < 0)) {
               entry.target.classList.add('is-visible');
               observer.unobserve(entry.target);
             }
@@ -230,8 +261,17 @@
         { threshold: 0.12, rootMargin: '0px 0px -48px 0px' }
       );
       revealEls.forEach((el) => revealObserver.observe(el));
+      window.addEventListener('load', () => window.requestAnimationFrame(revealVisibleAndAbove), { once: true });
+      window.addEventListener('hashchange', () => window.requestAnimationFrame(revealVisibleAndAbove));
     } else {
-      revealEls.forEach((el) => el.classList.add('is-visible'));
+      revealAllImmediately();
+    }
+    root.classList.add('reveal-ready');
+
+    if (reducedMotionQuery && typeof reducedMotionQuery.addEventListener === 'function') {
+      reducedMotionQuery.addEventListener('change', () => {
+        if (prefersReducedMotion()) revealAllImmediately();
+      });
     }
 
     /* ---------- Native mobile navigation drawer ---------- */
@@ -289,11 +329,48 @@
     }
 
     /* ---------- Native <dialog> modal & lightbox manager ---------- */
-    const prefersReducedMotion = () =>
-      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
     const dialogTriggers = new WeakMap();
     const closingTimers = new WeakMap();
+    const swapTimers = new WeakMap();
+    const filterTimers = new WeakMap();
+
+    const animateMediaSwap = (imgEl) => {
+      if (!imgEl || prefersReducedMotion()) return;
+      const prevTimer = swapTimers.get(imgEl);
+      if (prevTimer) clearTimeout(prevTimer);
+      imgEl.classList.remove('is-swapping');
+      void imgEl.offsetWidth;
+      imgEl.classList.add('is-swapping');
+      swapTimers.set(
+        imgEl,
+        setTimeout(() => {
+          imgEl.classList.remove('is-swapping');
+          swapTimers.delete(imgEl);
+        }, 220)
+      );
+    };
+
+    const animateFilteredCards = (cards) => {
+      if (!cards.length || prefersReducedMotion()) return;
+      cards.forEach((card, idx) => {
+        const prevTimer = filterTimers.get(card);
+        if (prevTimer) clearTimeout(prevTimer);
+        card.classList.remove('is-filtering-in');
+        card.style.setProperty('--filter-delay', `${Math.min(idx, 5) * 35}ms`);
+      });
+      void cards[0].offsetWidth;
+      cards.forEach((card) => {
+        card.classList.add('is-filtering-in');
+        filterTimers.set(
+          card,
+          setTimeout(() => {
+            card.classList.remove('is-filtering-in');
+            card.style.removeProperty('--filter-delay');
+            filterTimers.delete(card);
+          }, 480)
+        );
+      });
+    };
 
     const hydrateLazyMedia = (dialog) => {
       dialog.querySelectorAll('source[data-srcset]').forEach((srcEl) => {
@@ -347,22 +424,24 @@
       const timer = setTimeout(() => {
         closingTimers.delete(dialog);
         finishClose(dialog);
-      }, 240);
+      }, 210);
       closingTimers.set(dialog, timer);
     };
 
     /* ---------- Project modal screenshot galleries ---------- */
     const galleryStates = new WeakMap();
 
-    const showGallerySlide = (galleryEl, nextIndex) => {
+    const showGallerySlide = (galleryEl, nextIndex, shouldAnimate) => {
       const state = galleryStates.get(galleryEl);
       if (!state || !state.slides.length) return;
       const total = state.slides.length;
       const index = ((nextIndex % total) + total) % total;
       const slide = state.slides[index];
+      const changed = state.index !== index;
       state.index = index;
 
       if (state.imgEl) {
+        if (shouldAnimate && changed) animateMediaSwap(state.imgEl);
         state.imgEl.src = slide.src;
         state.imgEl.alt = slide.alt || '';
         if (slide.width) state.imgEl.setAttribute('width', String(slide.width));
@@ -441,7 +520,7 @@
               btn.appendChild(thumbImg);
               btn.appendChild(labelSpan);
               btn.addEventListener('click', () => {
-                showGallerySlide(galleryEl, idx);
+                showGallerySlide(galleryEl, idx, true);
               });
               thumbsEl.appendChild(btn);
               thumbButtons.push(btn);
@@ -464,13 +543,13 @@
         galleryStates.set(galleryEl, state);
 
         if (prevBtn && !isSingle) {
-          prevBtn.addEventListener('click', () => showGallerySlide(galleryEl, state.index - 1));
+          prevBtn.addEventListener('click', () => showGallerySlide(galleryEl, state.index - 1, true));
         }
         if (nextBtn && !isSingle) {
-          nextBtn.addEventListener('click', () => showGallerySlide(galleryEl, state.index + 1));
+          nextBtn.addEventListener('click', () => showGallerySlide(galleryEl, state.index + 1, true));
         }
       }
-      showGallerySlide(galleryEl, 0);
+      showGallerySlide(galleryEl, 0, false);
       return state;
     };
 
@@ -595,11 +674,16 @@
     const certCards = certGrid ? Array.from(certGrid.querySelectorAll('.certificate-card')) : [];
     const certFilterBtns = Array.from(document.querySelectorAll('.cert-filters [data-cert-filter]'));
     const certFilterStatus = document.getElementById('cert-filter-status');
+    const skillKeyChips = Array.from(document.querySelectorAll('.skill-chip[data-skill-key]'));
+    const skillCertChips = Array.from(document.querySelectorAll('.skill-chip[data-skill-scroll][data-cert-filter]'));
+
+    skillKeyChips.forEach((chip) => chip.setAttribute('aria-pressed', 'false'));
+    skillCertChips.forEach((chip) => chip.setAttribute('aria-pressed', 'false'));
 
     const applyCertFilter = (filterKey) => {
       if (!certCards.length) return;
       const key = (filterKey || 'all').toLowerCase();
-      let visibleCount = 0;
+      const matchedCards = [];
 
       if (key !== 'all') {
         const certToolbar = document.querySelector('.cert-toolbar.reveal');
@@ -611,16 +695,21 @@
         const matches = key === 'all' || cats.includes(key);
         card.hidden = !matches;
         if (matches) {
-          if (key !== 'all') card.classList.add('is-visible');
-          visibleCount += 1;
+          card.classList.add('is-visible');
+          matchedCards.push(card);
         }
       });
+
+      animateFilteredCards(matchedCards);
 
       certFilterBtns.forEach((btn) => {
         btn.setAttribute('aria-pressed', String(btn.dataset.certFilter === key));
       });
+      skillCertChips.forEach((chip) => {
+        chip.setAttribute('aria-pressed', String((chip.dataset.certFilter || '').toLowerCase() === key));
+      });
       if (certFilterStatus) {
-        certFilterStatus.textContent = `Showing ${visibleCount} of ${certCards.length} certifications`;
+        certFilterStatus.textContent = `Showing ${matchedCards.length} of ${certCards.length} certifications`;
       }
       measureLayout();
       scheduleScrollState();
@@ -641,9 +730,10 @@
     let activeCertButtons = [];
     let activeCertIndex = 0;
 
-    const showCertificateSlide = (nextIndex) => {
+    const showCertificateSlide = (nextIndex, shouldAnimate) => {
       if (!activeCertButtons.length || !lightboxImage || !lightboxTitle) return;
       const total = activeCertButtons.length;
+      const prevIndex = activeCertIndex;
       activeCertIndex = ((nextIndex % total) + total) % total;
       const btn = activeCertButtons[activeCertIndex];
       const title = btn.dataset.certificateTitle || 'Certificate preview';
@@ -651,6 +741,7 @@
       const image = btn.querySelector('img');
       if (!image) return;
 
+      if (shouldAnimate && prevIndex !== activeCertIndex) animateMediaSwap(lightboxImage);
       lightboxImage.src = image.currentSrc || image.src;
       lightboxImage.alt = `Larger view of ${title}`;
       lightboxImage.classList.toggle('media-light-surface', image.classList.contains('media-light-surface'));
@@ -689,16 +780,16 @@
           });
           const idx = activeCertButtons.indexOf(button);
           activeCertIndex = idx >= 0 ? idx : 0;
-          showCertificateSlide(activeCertIndex);
+          showCertificateSlide(activeCertIndex, false);
           openDialog(lightbox, button);
         });
       });
 
       if (lightboxPrev) {
-        lightboxPrev.addEventListener('click', () => showCertificateSlide(activeCertIndex - 1));
+        lightboxPrev.addEventListener('click', () => showCertificateSlide(activeCertIndex - 1, true));
       }
       if (lightboxNext) {
-        lightboxNext.addEventListener('click', () => showCertificateSlide(activeCertIndex + 1));
+        lightboxNext.addEventListener('click', () => showCertificateSlide(activeCertIndex + 1, true));
       }
     }
 
@@ -711,16 +802,16 @@
       if (openDialogEl === lightbox) {
         if (event.key === 'ArrowLeft') {
           event.preventDefault();
-          showCertificateSlide(activeCertIndex - 1);
+          showCertificateSlide(activeCertIndex - 1, true);
         } else if (event.key === 'ArrowRight') {
           event.preventDefault();
-          showCertificateSlide(activeCertIndex + 1);
+          showCertificateSlide(activeCertIndex + 1, true);
         } else if (event.key === 'Home') {
           event.preventDefault();
-          showCertificateSlide(0);
+          showCertificateSlide(0, true);
         } else if (event.key === 'End' && activeCertButtons.length) {
           event.preventDefault();
-          showCertificateSlide(activeCertButtons.length - 1);
+          showCertificateSlide(activeCertButtons.length - 1, true);
         }
         return;
       }
@@ -735,16 +826,16 @@
 
       if (event.key === 'ArrowLeft') {
         event.preventDefault();
-        showGallerySlide(galleryEl, state.index - 1);
+        showGallerySlide(galleryEl, state.index - 1, true);
       } else if (event.key === 'ArrowRight') {
         event.preventDefault();
-        showGallerySlide(galleryEl, state.index + 1);
+        showGallerySlide(galleryEl, state.index + 1, true);
       } else if (event.key === 'Home') {
         event.preventDefault();
-        showGallerySlide(galleryEl, 0);
+        showGallerySlide(galleryEl, 0, true);
       } else if (event.key === 'End') {
         event.preventDefault();
-        showGallerySlide(galleryEl, state.slides.length - 1);
+        showGallerySlide(galleryEl, state.slides.length - 1, true);
       }
     });
 
@@ -777,13 +868,19 @@
 
       if (mode === 'all') {
         projectGrid.classList.remove('is-filtered');
-        projectCards.forEach((card) => {
+        const isExpanded = projectGrid.classList.contains('is-expanded');
+        const visibleCards = [];
+        projectCards.forEach((card, idx) => {
           card.hidden = false;
+          if (isExpanded || idx < 3) {
+            card.classList.add('is-visible');
+            visibleCards.push(card);
+          }
         });
+        animateFilteredCards(visibleCards);
         if (projectsToggle && projectsToggle.parentElement) {
           projectsToggle.parentElement.hidden = projectCards.length <= 3;
         }
-        const isExpanded = projectGrid.classList.contains('is-expanded');
         updateToggleUi(isExpanded);
         if (projectFilterStatus) {
           projectFilterStatus.textContent = isExpanded
@@ -793,6 +890,7 @@
         projectFilterBtns.forEach((btn) => {
           btn.setAttribute('aria-pressed', String(btn.dataset.projectFilter === 'all'));
         });
+        skillKeyChips.forEach((chip) => chip.setAttribute('aria-pressed', 'false'));
       } else if (mode === 'skill' && skillKey) {
         const normalizedKey = skillKey.toLowerCase();
         const projectsSection = document.getElementById('projects');
@@ -812,10 +910,14 @@
             matchedCards.push(card);
           }
         });
+        animateFilteredCards(matchedCards);
         if (projectsToggle && projectsToggle.parentElement) {
           projectsToggle.parentElement.hidden = true;
         }
         projectFilterBtns.forEach((btn) => btn.setAttribute('aria-pressed', 'false'));
+        skillKeyChips.forEach((chip) => {
+          chip.setAttribute('aria-pressed', String((chip.dataset.skillKey || '').toLowerCase() === normalizedKey));
+        });
         if (projectFilterStatus) {
           const label = skillLabel || skillKey;
           projectFilterStatus.textContent = `Showing ${matchedCards.length} project${matchedCards.length === 1 ? '' : 's'} using ${label}`;
@@ -828,24 +930,26 @@
         }
       } else {
         projectGrid.classList.add('is-filtered');
-        let visibleCount = 0;
+        const matchedCards = [];
         projectCards.forEach((card) => {
           const cats = (card.dataset.category || '').split(/\s+/).filter(Boolean);
           const matches = cats.includes(mode);
           card.hidden = !matches;
           if (matches) {
             card.classList.add('is-visible');
-            visibleCount += 1;
+            matchedCards.push(card);
           }
         });
+        animateFilteredCards(matchedCards);
         if (projectsToggle && projectsToggle.parentElement) {
           projectsToggle.parentElement.hidden = true;
         }
         projectFilterBtns.forEach((btn) => {
           btn.setAttribute('aria-pressed', String(btn.dataset.projectFilter === mode));
         });
+        skillKeyChips.forEach((chip) => chip.setAttribute('aria-pressed', 'false'));
         if (projectFilterStatus) {
-          projectFilterStatus.textContent = `Showing ${visibleCount} of ${projectCards.length} projects`;
+          projectFilterStatus.textContent = `Showing ${matchedCards.length} of ${projectCards.length} projects`;
         }
       }
 
