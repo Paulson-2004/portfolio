@@ -1,10 +1,11 @@
-/* Progressive enhancements: theme manager, scroll tracking, reveals, mobile drawer, native <dialog> modals, and toast feedback. */
+/* Progressive enhancements: theme manager, scroll tracking, active-nav indicator, staggered reveals, mobile drawer, native <dialog> modals, and toast feedback. */
 (function () {
   function init() {
     const root = document.documentElement;
     const header = document.querySelector('.site-header');
     const progressBar = document.querySelector('.nav-progress');
     const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+    const navIndicator = document.querySelector('.nav-indicator');
     const menuToggle = document.querySelector('.navbar-toggler');
     const navDrawer = document.getElementById('primary-nav');
     const themeToggle = document.getElementById('theme-toggle');
@@ -14,9 +15,9 @@
 
     if (year) year.textContent = new Date().getFullYear();
 
-    /* ---------- 3-mode theme manager (System default / Light / Dark) ---------- */
+    /* ---------- 3-mode theme manager (Dark default / Light / System) ---------- */
     const THEME_KEY = 'portfolio_theme_v1';
-    const THEME_MODES = ['system', 'light', 'dark'];
+    const THEME_MODES = ['dark', 'light', 'system'];
     const THEME_LABELS = { light: 'Light', dark: 'Dark', system: 'System' };
     const colorSchemeQuery = window.matchMedia
       ? window.matchMedia('(prefers-color-scheme: dark)')
@@ -27,9 +28,9 @@
         const saved = localStorage.getItem(THEME_KEY);
         if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
       } catch (err) {
-        // Storage blocked or unavailable; fall back to system default.
+        // Storage blocked or unavailable; fall back to the dark default.
       }
-      return 'system';
+      return 'dark';
     };
 
     const writeStoredMode = (mode) => {
@@ -42,7 +43,7 @@
 
     const resolveTheme = (mode) => {
       if (mode === 'system') {
-        return colorSchemeQuery && colorSchemeQuery.matches ? 'dark' : 'light';
+        return !colorSchemeQuery || colorSchemeQuery.matches ? 'dark' : 'light';
       }
       return mode;
     };
@@ -95,13 +96,35 @@
     }
 
     /* ---------- Active section + scroll progress hairline ---------- */
+    let activeLinkId = '';
+
+    // Slides a hairline under the active desktop nav link using transforms only.
+    const positionNavIndicator = () => {
+      if (!navIndicator) return;
+      const activeLink = navLinks.find((link) => link.classList.contains('active'));
+      const parent = navIndicator.offsetParent;
+      if (!activeLink || !parent || window.innerWidth <= 991) return;
+      const parentRect = parent.getBoundingClientRect();
+      const linkRect = activeLink.getBoundingClientRect();
+      const inset = 12;
+      const x = linkRect.left - parentRect.left + inset;
+      const width = Math.max(1, linkRect.width - inset * 2);
+      navIndicator.style.transform = `translateX(${x.toFixed(1)}px) scaleX(${width.toFixed(1)})`;
+      if (!navIndicator.classList.contains('is-ready')) {
+        window.requestAnimationFrame(() => navIndicator.classList.add('is-ready'));
+      }
+    };
+
     const setActiveLink = (id) => {
+      if (id === activeLinkId) return;
+      activeLinkId = id;
       navLinks.forEach((link) => {
         const isActive = link.getAttribute('href') === `#${id}`;
         link.classList.toggle('active', isActive);
         if (isActive) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
       });
+      positionNavIndicator();
     };
 
     const sections = navLinks
@@ -123,6 +146,7 @@
         id: section.id,
         top: section.offsetTop,
       }));
+      positionNavIndicator();
     };
 
     let scrollFrame = 0;
@@ -185,8 +209,14 @@
       { passive: true }
     );
 
-    /* ---------- Scroll reveals ---------- */
+    /* ---------- Scroll reveals (staggered among sibling reveal elements) ---------- */
     const revealEls = Array.from(document.querySelectorAll('.reveal'));
+    revealEls.forEach((el) => {
+      if (!el.parentElement) return;
+      const siblings = Array.from(el.parentElement.children).filter((child) => child.classList.contains('reveal'));
+      const index = siblings.indexOf(el);
+      if (index > 0) el.style.setProperty('--reveal-delay', `${Math.min(index, 4) * 70}ms`);
+    });
     if ('IntersectionObserver' in window) {
       const revealObserver = new IntersectionObserver(
         (entries, observer) => {
@@ -197,7 +227,7 @@
             }
           });
         },
-        { threshold: 0.08, rootMargin: '0px 0px -32px 0px' }
+        { threshold: 0.12, rootMargin: '0px 0px -48px 0px' }
       );
       revealEls.forEach((el) => revealObserver.observe(el));
     } else {
@@ -229,6 +259,10 @@
 
       navLinks.forEach((link) => {
         link.addEventListener('click', () => setMenuOpen(false));
+      });
+
+      document.querySelectorAll('.nav-drawer [data-dialog-open]').forEach((trigger) => {
+        trigger.addEventListener('click', () => setMenuOpen(false));
       });
 
       document.addEventListener('click', (event) => {
