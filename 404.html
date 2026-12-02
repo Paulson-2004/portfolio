@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, follow">
-  <meta name="theme-color" content="#fafafa">
+  <meta name="theme-color" content="#12151a">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/img/favicon.ico" sizes="any">
   <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin.woff2" crossorigin>
@@ -13,17 +13,18 @@
   <script>
     (function () {
       var key = 'portfolio_theme_v1';
-      var mode = 'system';
+      var mode = 'dark';
       try {
         var saved = localStorage.getItem(key);
         if (saved === 'light' || saved === 'dark' || saved === 'system') mode = saved;
       } catch (e) {}
-      var prefersDark = false;
+      var prefersDark = true;
       try {
-        prefersDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (window.matchMedia) prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
       } catch (e) {}
       var resolved = mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode;
       var root = document.documentElement;
+      root.classList.add('js');
       root.dataset.theme = resolved;
       root.dataset.themeMode = mode;
       root.style.colorScheme = resolved;
@@ -31,7 +32,7 @@
       if (meta) meta.setAttribute('content', resolved === 'dark' ? '#12151a' : '#fafafa');
     }());
   </script>
-  <link href="/css/style.css?v=20261125-8" rel="stylesheet">
+  <link href="/css/style.css?v=20261202-2" rel="stylesheet">
   <title>Page Not Found (404) | Paulson J</title>
 </head>
 <body class="error-page">
@@ -55,14 +56,14 @@
       <div class="nav-inner">
         <a class="navbar-brand" href="/">
           <span class="brand-mark" aria-hidden="true">PJ</span>
-          <span>Paulson J</span><span class="sr-only">, home</span>
+          <span class="brand-name">Paulson J</span><span class="sr-only">, home</span>
         </a>
         <div class="nav-controls">
-          <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Color theme: System. Switch to Light.">
+          <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Color theme: Dark. Switch to Light.">
             <svg class="icon theme-icon-sun" aria-hidden="true"><use href="#icon-sun"/></svg>
             <svg class="icon theme-icon-moon" aria-hidden="true"><use href="#icon-moon"/></svg>
             <svg class="icon theme-icon-system" aria-hidden="true"><use href="#icon-monitor"/></svg>
-            <span class="theme-toggle-label">System</span>
+            <span class="theme-toggle-label">Dark</span>
           </button>
         </div>
       </div>
@@ -87,6 +88,6 @@
     </div>
   </main>
 
-  <script src="/js/custom.js?v=20261125-8" defer></script>
+  <script src="/js/custom.js?v=20261202-2" defer></script>
 </body>
 </html>

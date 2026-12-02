@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+rm -rf dist
+mkdir -p dist/docs
+cp index.html 404.html robots.txt sitemap.xml _headers dist/
+cp -R css fonts img js dist/
+cp docs/Paulson_J_Resume.pdf dist/docs/
+
+figma make deploy-preview --build-dir dist

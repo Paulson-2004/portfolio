@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Paulson J is a Java Full Stack Developer and Software Developer building dependable full-stack web, backend, and mobile applications including ChapterWhen.">
   <meta name="author" content="Paulson J">
-  <meta name="theme-color" content="#fafafa">
+  <meta name="theme-color" content="#12151a">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://paulsonj.me/">
   <meta property="og:type" content="website">
@@ -30,17 +30,18 @@
   <script>
     (function () {
       var key = 'portfolio_theme_v1';
-      var mode = 'system';
+      var mode = 'dark';
       try {
         var saved = localStorage.getItem(key);
         if (saved === 'light' || saved === 'dark' || saved === 'system') mode = saved;
       } catch (e) {}
-      var prefersDark = false;
+      var prefersDark = true;
       try {
-        prefersDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (window.matchMedia) prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
       } catch (e) {}
       var resolved = mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode;
       var root = document.documentElement;
+      root.classList.add('js');
       root.dataset.theme = resolved;
       root.dataset.themeMode = mode;
       root.style.colorScheme = resolved;
@@ -48,10 +49,7 @@
       if (meta) meta.setAttribute('content', resolved === 'dark' ? '#12151a' : '#fafafa');
     }());
   </script>
-  <link href="css/style.css?v=20261125-8" rel="stylesheet">
-  <noscript>
-    <style>.reveal{opacity:1!important;transform:none!important}.project-grid .project-card:nth-child(n+4){display:flex!important}.projects-controls{display:none!important}</style>
-  </noscript>
+  <link href="css/style.css?v=20261202-2" rel="stylesheet">
   <title>Paulson J | Java Full Stack Developer &amp; Software Developer</title>
   <script type="application/ld+json">
   {
@@ -215,27 +213,31 @@
       <div class="nav-inner">
         <a class="navbar-brand" href="#top">
           <span class="brand-mark" aria-hidden="true">PJ</span>
-          <span>Paulson J</span><span class="sr-only">, home</span>
+          <span class="brand-name">Paulson J</span><span class="sr-only">, home</span>
         </a>
         <div class="nav-drawer" id="primary-nav">
           <ul class="navbar-nav">
             <li class="nav-item"><a class="nav-link active" href="#about">About</a></li>
-            <li class="nav-item"><a class="nav-link" href="#experience">Experience</a></li>
             <li class="nav-item"><a class="nav-link" href="#projects">Projects</a></li>
+            <li class="nav-item"><a class="nav-link" href="#experience">Experience</a></li>
             <li class="nav-item"><a class="nav-link" href="#skills">Skills</a></li>
             <li class="nav-item"><a class="nav-link" href="#education">Education</a></li>
             <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
           </ul>
+          <span class="nav-indicator" aria-hidden="true"></span>
+          <button type="button" class="button button-secondary button-small nav-resume" data-dialog-open="resumeModal">
+            <svg class="icon" aria-hidden="true"><use href="#icon-file-text"/></svg>
+            Résumé
+          </button>
         </div>
         <div class="nav-controls">
-          <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Color theme: System. Switch to Light.">
+          <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Color theme: Dark. Switch to Light.">
             <svg class="icon theme-icon-sun" aria-hidden="true"><use href="#icon-sun"/></svg>
             <svg class="icon theme-icon-moon" aria-hidden="true"><use href="#icon-moon"/></svg>
             <svg class="icon theme-icon-system" aria-hidden="true"><use href="#icon-monitor"/></svg>
-            <span class="theme-toggle-label">System</span>
+            <span class="theme-toggle-label">Dark</span>
           </button>
           <button class="navbar-toggler" type="button" aria-controls="primary-nav" aria-expanded="false" aria-label="Toggle navigation">
-            <span></span>
             <span></span>
             <span></span>
           </button>
@@ -250,61 +252,344 @@
     <section class="hero" id="about" aria-labelledby="hero-title">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow hero-stagger"><span></span> Available for opportunities</p>
-          <h1 id="hero-title" class="hero-stagger">Hi, I’m <em>Paulson J.</em></h1>
-          <p class="hero-role hero-stagger">Java Full Stack Developer <span>·</span> Software Developer</p>
-          <p class="hero-summary hero-stagger">B.E. Computer Science and Engineering graduate grounded in Java, OOP, DSA, and relational database design, with hands-on experience building full-stack web, backend, and mobile applications across TypeScript, Next.js, NestJS, React, Node.js, PostgreSQL, MySQL, MongoDB, and Python.</p>
-          <div class="hero-actions hero-stagger">
+          <p class="hero-status hero-in"><span class="status-dot" aria-hidden="true"></span>Available for opportunities</p>
+          <h1 id="hero-title" class="hero-title">
+            <span class="line"><span>I’m Paulson J.</span></span>
+            <span class="line"><span>I build software</span></span>
+            <span class="line"><span>you can <em>rely</em> on.</span></span>
+          </h1>
+          <p class="hero-role hero-in hd-3">Java Full Stack Developer <span aria-hidden="true">/</span> Software Developer</p>
+          <p class="hero-summary hero-in hd-4">B.E. Computer Science and Engineering graduate grounded in Java, OOP, DSA, and relational database design. I build full-stack web, backend, and mobile applications across TypeScript, Next.js, NestJS, React, Node.js, PostgreSQL, MySQL, MongoDB, and Python.</p>
+          <div class="hero-actions hero-in hd-5">
             <a class="button button-primary" href="#projects">
               View projects
               <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
             </a>
-            <button type="button" class="button button-secondary" data-dialog-open="resumeModal">
+            <a class="button button-secondary" href="#contact">Contact me</a>
+            <button type="button" class="text-link text-link-button hero-resume" data-dialog-open="resumeModal">
               <svg class="icon" aria-hidden="true"><use href="#icon-file-text"/></svg>
               View résumé<span class="sr-only"> of Paulson J</span>
             </button>
           </div>
-          <div class="hero-links hero-stagger">
-            <a href="https://github.com/Paulson-2004" target="_blank" rel="noopener noreferrer">
-              <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
-              GitHub
-            </a>
-            <a href="https://www.linkedin.com/in/paulson-j-at2004/" target="_blank" rel="noopener noreferrer">
-              <svg class="icon" aria-hidden="true"><use href="#icon-linkedin"/></svg>
-              LinkedIn
-            </a>
-            <a href="https://github.com/Paulson-2004/portfolio" target="_blank" rel="noopener noreferrer">
-              <svg class="icon" aria-hidden="true"><use href="#icon-code"/></svg>
-              View source<span class="sr-only"> code on GitHub</span>
-            </a>
-          </div>
         </div>
-        <div class="hero-portrait">
+        <figure class="hero-portrait">
           <div class="portrait-frame">
+            <span class="crop-marks" aria-hidden="true"></span>
             <picture>
-              <source srcset="img/profile-sm.webp 600w, img/profile.webp 900w" sizes="(max-width: 767px) 248px, (max-width: 991px) 296px, 376px" width="600" height="667" type="image/webp">
+              <source srcset="img/profile-sm.webp 600w, img/profile.webp 900w" sizes="(max-width: 767px) 280px, (max-width: 991px) 340px, 440px" width="600" height="667" type="image/webp">
               <img src="img/profile.png" alt="Paulson J, Java Full Stack Developer" width="900" height="1000" fetchpriority="high" decoding="async">
             </picture>
           </div>
-          <p class="portrait-caption">Building <strong>reliable software</strong></p>
+          <figcaption><span>Fig. 01</span> Paulson J, Dharapuram — Tamil Nadu</figcaption>
+        </figure>
+      </div>
+      <div class="container">
+        <dl class="hero-ledger hero-in hd-6">
+          <div>
+            <dt>Based in</dt>
+            <dd>Dharapuram, Tamil Nadu, India</dd>
+          </div>
+          <div>
+            <dt>Focus</dt>
+            <dd>Java · Full-stack web, backend &amp; mobile</dd>
+          </div>
+          <div>
+            <dt>Education</dt>
+            <dd>B.E. CSE · Anna University, 2026</dd>
+          </div>
+          <div>
+            <dt>Elsewhere</dt>
+            <dd class="hero-links">
+              <a href="https://github.com/Paulson-2004" target="_blank" rel="noopener noreferrer">GitHub</a><span class="hero-links-sep" aria-hidden="true">·</span><a href="https://www.linkedin.com/in/paulson-j-at2004/" target="_blank" rel="noopener noreferrer">LinkedIn</a><span class="hero-links-sep" aria-hidden="true">·</span><a href="https://github.com/Paulson-2004/portfolio" target="_blank" rel="noopener noreferrer">Portfolio source<span class="sr-only"> code on GitHub</span></a>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section section-alt section-projects" id="projects" aria-labelledby="projects-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="section-index"><span>01</span>Selected work</p>
+          <div class="section-head-main">
+            <h2 id="projects-title">Projects that solve <em>practical</em> problems.</h2>
+            <p class="section-lede">Production platforms, backend architectures, and applied full-stack systems.</p>
+          </div>
+        </header>
+
+        <div class="project-toolbar reveal">
+          <div class="filter-bar project-filters" role="group" aria-label="Filter projects by domain">
+            <button type="button" class="filter-pill" data-project-filter="all" aria-pressed="true">All (6)</button>
+            <button type="button" class="filter-pill" data-project-filter="fullstack" aria-pressed="false">Full-Stack</button>
+            <button type="button" class="filter-pill" data-project-filter="backend" aria-pressed="false">Backend &amp; APIs</button>
+            <button type="button" class="filter-pill" data-project-filter="ai" aria-pressed="false">AI &amp; Privacy</button>
+            <button type="button" class="filter-pill" data-project-filter="mobile" aria-pressed="false">Mobile</button>
+          </div>
+          <span class="filter-status" id="project-filter-status" aria-live="polite">Showing top 3 of 6 projects</span>
+        </div>
+
+        <div class="project-grid" id="project-grid">
+          <article class="project-card is-featured reveal" data-category="fullstack backend" data-skills="nextjs typescript nestjs postgresql prisma tailwind react nodejs">
+            <button type="button" class="project-image" data-dialog-open="modal-chapterwhen" aria-label="Open ChapterWhen architecture and case study">
+              <span class="project-shot">
+                <img class="media-light-surface" src="img/projects/chapterwhen/chapterwhen-home.webp" srcset="img/projects/chapterwhen/chapterwhen-home-sm.webp 640w, img/projects/chapterwhen/chapterwhen-home.webp 1440w" sizes="(max-width: 991px) calc(100vw - 40px), 700px" alt="ChapterWhen Web Novels and Light Novels live platform interface" width="1440" height="900" loading="lazy" decoding="async">
+              </span>
+              <span class="image-overlay" aria-hidden="true">
+                Case study
+                <svg class="icon"><use href="#icon-arrow-up-right"/></svg>
+              </span>
+            </button>
+            <div class="project-body">
+              <p class="project-meta"><span class="project-index">01</span><span class="project-type">Full-Stack Platform · PWA</span></p>
+              <h3>ChapterWhen</h3>
+              <p class="project-desc">Built and deployed a serialized web-novel reading and publishing platform using Next.js 16, NestJS 12, PostgreSQL, and Prisma 7. Delivers an offline-capable PWA reader with five themes, Tiptap Author Studio, DOCX/PDF manuscript import, and spoiler-guarded lore graphs.</p>
+              <div class="project-stack">
+                <span class="project-stack-label">Stack</span>
+                <ul>
+                  <li>Next.js 16</li>
+                  <li>TypeScript</li>
+                  <li>NestJS 12</li>
+                  <li>PostgreSQL</li>
+                  <li>Prisma 7</li>
+                  <li>Tailwind CSS</li>
+                </ul>
+              </div>
+              <div class="project-links">
+                <a class="text-link" href="https://www.chapterwhen.app" target="_blank" rel="noopener noreferrer">
+                  Live platform<span class="sr-only">: ChapterWhen (opens in a new tab)</span>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg>
+                </a>
+                <button type="button" class="text-link text-link-button" data-dialog-open="modal-chapterwhen">
+                  Architecture &amp; case study
+                  <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+                </button>
+                <span class="repo-status" title="Source repository is private">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-lock"/></svg>
+                  Private repo
+                </span>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="fullstack backend" data-skills="react nodejs express mongodb">
+            <button type="button" class="project-image" data-dialog-open="modal-rewear" aria-label="Open ReWear case study">
+              <span class="project-shot">
+                <img src="img/projects/rewear/rewear-homepage.webp" srcset="img/projects/rewear/rewear-homepage-sm.webp 640w, img/projects/rewear/rewear-homepage.webp 1600w" sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 991px) 45vw, 560px" alt="ReWear Clothing Exchange Marketplace interface" width="1600" height="900" loading="lazy" decoding="async">
+              </span>
+              <span class="image-overlay" aria-hidden="true">
+                Case study
+                <svg class="icon"><use href="#icon-arrow-up-right"/></svg>
+              </span>
+            </button>
+            <div class="project-body">
+              <p class="project-meta"><span class="project-index">02</span><span class="project-type">Clothing Exchange Marketplace</span></p>
+              <h3>ReWear</h3>
+              <p class="project-desc">Built a full-stack clothing exchange marketplace using React, Node.js, Express.js, and MongoDB, implementing authentication, listings, swaps, image uploads, chat, dashboards, and role-based admin functionality.</p>
+              <div class="project-stack">
+                <span class="project-stack-label">Stack</span>
+                <ul>
+                  <li>React</li>
+                  <li>Node.js</li>
+                  <li>Express.js</li>
+                  <li>MongoDB</li>
+                </ul>
+              </div>
+              <div class="project-links">
+                <a class="text-link" href="https://rewear-swap.vercel.app/" target="_blank" rel="noopener noreferrer">
+                  Live site<span class="sr-only">: ReWear (opens in a new tab)</span>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg>
+                </a>
+                <a class="text-link" href="https://github.com/Paulson-2004/clothing-exchange-marketplace" target="_blank" rel="noopener noreferrer">
+                  GitHub<span class="sr-only"> repository for ReWear (opens in a new tab)</span>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
+                </a>
+                <button type="button" class="text-link text-link-button" data-dialog-open="modal-rewear">
+                  Case study<span class="sr-only"> for ReWear</span>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="fullstack backend" data-skills="react nodejs express postgresql tailwind">
+            <button type="button" class="project-image" data-dialog-open="modal-fingrow" aria-label="Open FinGrow case study">
+              <span class="project-shot">
+                <img class="media-light-surface" src="img/projects/fingrow/fingrow-dashboard.webp" srcset="img/projects/fingrow/fingrow-dashboard-sm.webp 640w, img/projects/fingrow/fingrow-dashboard.webp 1440w" sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 991px) 45vw, 560px" alt="FinGrow personal finance and habit tracking dashboard" width="1440" height="900" loading="lazy" decoding="async">
+              </span>
+              <span class="image-overlay" aria-hidden="true">
+                Case study
+                <svg class="icon"><use href="#icon-arrow-up-right"/></svg>
+              </span>
+            </button>
+            <div class="project-body">
+              <p class="project-meta"><span class="project-index">03</span><span class="project-type">Personal Finance</span></p>
+              <h3>FinGrow</h3>
+              <p class="project-desc">A full-stack personal finance and habit-building web application combining cash flow tracking, streak mechanics, savings goals, and balance-sheet net worth management.</p>
+              <div class="project-stack">
+                <span class="project-stack-label">Stack</span>
+                <ul>
+                  <li>React</li>
+                  <li>Node.js</li>
+                  <li>PostgreSQL</li>
+                  <li>Tailwind CSS</li>
+                </ul>
+              </div>
+              <div class="project-links">
+                <a class="text-link" href="https://fingrow-habit-tracker.vercel.app/" target="_blank" rel="noopener noreferrer">
+                  Live site<span class="sr-only">: FinGrow (opens in a new tab)</span>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg>
+                </a>
+                <a class="text-link" href="https://github.com/Paulson-2004/financial-habit-tracker" target="_blank" rel="noopener noreferrer">
+                  GitHub<span class="sr-only"> repository for FinGrow (opens in a new tab)</span>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
+                </a>
+                <button type="button" class="text-link text-link-button" data-dialog-open="modal-fingrow">
+                  Case study<span class="sr-only"> for FinGrow</span>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="ai backend mobile" data-skills="python flask flutter dart mysql postgresql ocr">
+            <button type="button" class="project-image" data-dialog-open="modal-privlock" aria-label="Open PrivLock AI case study">
+              <span class="project-shot">
+                <img class="media-light-surface" src="img/projects/privlock-ai/privlock-ai.webp" srcset="img/projects/privlock-ai/privlock-ai-sm.webp 640w, img/projects/privlock-ai/privlock-ai.webp 1440w" sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 991px) 45vw, 380px" alt="PrivLock AI intelligent PII detection and redaction interface" width="1440" height="810" loading="lazy" decoding="async">
+              </span>
+              <span class="image-overlay" aria-hidden="true">
+                Case study
+                <svg class="icon"><use href="#icon-arrow-up-right"/></svg>
+              </span>
+            </button>
+            <div class="project-body">
+              <p class="project-meta"><span class="project-index">04</span><span class="project-type">AI &amp; Privacy</span></p>
+              <h3>PrivLock AI</h3>
+              <p class="project-desc">An AI-powered document privacy system that automates detection and redaction of sensitive information in PDF, Word, and image documents.</p>
+              <div class="project-stack">
+                <span class="project-stack-label">Stack</span>
+                <ul>
+                  <li>Python</li>
+                  <li>Flutter</li>
+                  <li>OCR</li>
+                  <li>MySQL</li>
+                </ul>
+              </div>
+              <div class="project-links">
+                <a class="text-link" href="https://privlock-ai.vercel.app" target="_blank" rel="noopener noreferrer">
+                  Live site<span class="sr-only">: PrivLock AI (opens in a new tab)</span>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg>
+                </a>
+                <a class="text-link" href="https://github.com/Paulson-2004/Secure_PII_Redaction_System" target="_blank" rel="noopener noreferrer">
+                  GitHub<span class="sr-only"> repository for PrivLock AI (opens in a new tab)</span>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
+                </a>
+                <button type="button" class="text-link text-link-button" data-dialog-open="modal-privlock">
+                  Case study<span class="sr-only"> for PrivLock AI</span>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="fullstack backend" data-skills="python flask sqlserver html css">
+            <button type="button" class="project-image project-image-center" data-dialog-open="modal-ecotrack" aria-label="Open EcoTrack case study">
+              <span class="project-shot">
+                <img src="img/projects/eco-track/eco-tracker.webp" srcset="img/projects/eco-track/eco-tracker-sm.webp 640w, img/projects/eco-track/eco-tracker.webp 1600w" sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 991px) 45vw, 380px" alt="EcoTrack carbon footprint application" width="1600" height="743" loading="lazy" decoding="async">
+              </span>
+              <span class="image-overlay" aria-hidden="true">
+                Case study
+                <svg class="icon"><use href="#icon-arrow-up-right"/></svg>
+              </span>
+            </button>
+            <div class="project-body">
+              <p class="project-meta"><span class="project-index">05</span><span class="project-type">Web app</span></p>
+              <h3>EcoTrack</h3>
+              <p class="project-desc">A full-stack carbon-footprint web application with secure authentication and data visualization to track and reduce carbon footprint.</p>
+              <div class="project-stack">
+                <span class="project-stack-label">Stack</span>
+                <ul>
+                  <li>Python</li>
+                  <li>Flask</li>
+                  <li>Full stack</li>
+                </ul>
+              </div>
+              <div class="project-links">
+                <a class="text-link" href="https://github.com/Paulson-2004/EcoTrack-carbon_footprint_web_app" target="_blank" rel="noopener noreferrer">
+                  GitHub<span class="sr-only"> repository for EcoTrack (opens in a new tab)</span>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
+                </a>
+                <button type="button" class="text-link text-link-button" data-dialog-open="modal-ecotrack">
+                  Case study<span class="sr-only"> for EcoTrack</span>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="backend" data-skills="nodejs express javascript html css">
+            <button type="button" class="project-image project-image-center" data-dialog-open="modal-college-fees" aria-label="Open College Fees Checker case study">
+              <span class="project-shot">
+                <img class="media-light-surface" src="img/projects/college-fees/college-fees.webp" srcset="img/projects/college-fees/college-fees-sm.webp 640w, img/projects/college-fees/college-fees.webp 1600w" sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 991px) 45vw, 380px" alt="College Fees Checker application" width="1600" height="900" loading="lazy" decoding="async">
+              </span>
+              <span class="image-overlay" aria-hidden="true">
+                Case study
+                <svg class="icon"><use href="#icon-arrow-up-right"/></svg>
+              </span>
+            </button>
+            <div class="project-body">
+              <p class="project-meta"><span class="project-index">06</span><span class="project-type">Web app</span></p>
+              <h3>College Fees Checker</h3>
+              <p class="project-desc">A dynamic fee-calculation system with a responsive interface for instant fee viewing.</p>
+              <div class="project-stack">
+                <span class="project-stack-label">Stack</span>
+                <ul>
+                  <li>Node.js</li>
+                  <li>Express.js</li>
+                  <li>JavaScript</li>
+                </ul>
+              </div>
+              <div class="project-links">
+                <a class="text-link" href="https://github.com/Paulson-2004/college-fees-checker" target="_blank" rel="noopener noreferrer">
+                  GitHub<span class="sr-only"> repository for College Fees Checker (opens in a new tab)</span>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
+                </a>
+                <button type="button" class="text-link text-link-button" data-dialog-open="modal-college-fees">
+                  Case study<span class="sr-only"> for College Fees Checker</span>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="projects-controls reveal">
+          <button type="button" class="button button-secondary projects-toggle-btn" id="projects-toggle" aria-expanded="false" aria-controls="project-grid">
+            <span>View all 6 projects</span>
+            <svg class="icon toggle-chevron" aria-hidden="true"><use href="#icon-angle-down"/></svg>
+          </button>
         </div>
       </div>
     </section>
 
     <section class="section" id="experience" aria-labelledby="experience-title">
       <div class="container">
-        <div class="section-heading reveal">
-          <p class="eyebrow">Career journey</p>
-          <h2 id="experience-title">Experience built through delivery.</h2>
-          <p>Hands-on roles across mobile, web, and connected-device development.</p>
-        </div>
+        <header class="section-head reveal">
+          <p class="section-index"><span>02</span>Career journey</p>
+          <div class="section-head-main">
+            <h2 id="experience-title">Experience built through <em>delivery.</em></h2>
+            <p class="section-lede">Hands-on roles across mobile, web, and connected-device development.</p>
+          </div>
+        </header>
         <div class="timeline">
           <article class="timeline-item reveal">
+            <div class="item-meta">
+              <span class="item-date">Jul 2026 – Oct 2026</span>
+              <span class="item-place">Gurugram, India — Remote</span>
+            </div>
             <div class="timeline-card">
-              <span class="timeline-dot" aria-hidden="true"></span>
-              <div class="item-meta">Jul 2026 – Oct 2026 <span>·</span> Gurugram, India — Remote</div>
-              <h3>Full-Stack Web Development Intern <span>Unified Mentor Private Limited</span></h3>
-              <p>Built FinGrow (React, Node.js, Express.js, PostgreSQL) and enhanced ReWear (React, Node.js, Express.js, MongoDB), implementing authentication, workflows, dashboards, and role-based admin features.</p>
+              <h3>Full-Stack Web Development Intern</h3>
+              <p class="item-org">Unified Mentor Private Limited</p>
+              <p class="item-desc">Built FinGrow (React, Node.js, Express.js, PostgreSQL) and enhanced ReWear (React, Node.js, Express.js, MongoDB), implementing authentication, workflows, dashboards, and role-based admin features.</p>
               <div class="timeline-links">
                 <button type="button" class="text-link text-link-button" data-dialog-open="modal-fingrow">
                   View FinGrow case study
@@ -328,11 +613,14 @@
             </div>
           </article>
           <article class="timeline-item reveal">
+            <div class="item-meta">
+              <span class="item-date">Feb 2026 – Apr 2026</span>
+              <span class="item-place">Puducherry, India — On-Site</span>
+            </div>
             <div class="timeline-card">
-              <span class="timeline-dot" aria-hidden="true"></span>
-              <div class="item-meta">Feb 2026 – Apr 2026 <span>·</span> Puducherry, India — On-Site</div>
-              <h3>App Developer Intern <span>Capri Nexus Private Limited</span></h3>
-              <p>Built a Flutter grocery-shopping application with authentication, product management, cart, and order-processing flows. Strengthened the product through UI development, testing, debugging, and optimization using Dart, MySQL, and Git.</p>
+              <h3>App Developer Intern</h3>
+              <p class="item-org">Capri Nexus Private Limited</p>
+              <p class="item-desc">Built a Flutter grocery-shopping application with authentication, product management, cart, and order-processing flows. Strengthened the product through UI development, testing, debugging, and optimization using Dart, MySQL, and Git.</p>
               <details class="timeline-details">
                 <summary>
                   Key engineering deliverables
@@ -346,11 +634,14 @@
             </div>
           </article>
           <article class="timeline-item reveal">
+            <div class="item-meta">
+              <span class="item-date">Jun 2025 – Jul 2025</span>
+              <span class="item-place">Chennai, Tamil Nadu, India — Remote</span>
+            </div>
             <div class="timeline-card">
-              <span class="timeline-dot" aria-hidden="true"></span>
-              <div class="item-meta">Jun 2025 – Jul 2025 <span>·</span> Chennai, Tamil Nadu, India — Remote</div>
-              <h3>Web Development Intern <span>ZedIndex</span></h3>
-              <p>Developed a book-review platform using Next.js and Tailwind CSS, improving UI responsiveness and user engagement.</p>
+              <h3>Web Development Intern</h3>
+              <p class="item-org">ZedIndex</p>
+              <p class="item-desc">Developed a book-review platform using Next.js and Tailwind CSS, improving UI responsiveness and user engagement.</p>
               <details class="timeline-details">
                 <summary>
                   Key engineering deliverables
@@ -363,282 +654,52 @@
             </div>
           </article>
           <article class="timeline-item reveal">
+            <div class="item-meta">
+              <span class="item-date">Feb 2025</span>
+              <span class="item-place">Karaikudi, Tamil Nadu, India — Remote</span>
+            </div>
             <div class="timeline-card">
-              <span class="timeline-dot" aria-hidden="true"></span>
-              <div class="item-meta">Feb 2025 <span>·</span> Karaikudi, Tamil Nadu, India — Remote</div>
-              <h3>IoT Internship <span>Imbed Software</span></h3>
-              <p>Worked on IoT concepts, sensors, and small-scale prototypes.</p>
+              <h3>IoT Internship</h3>
+              <p class="item-org">Imbed Software</p>
+              <p class="item-desc">Worked on IoT concepts, sensors, and small-scale prototypes.</p>
             </div>
           </article>
           <article class="timeline-item reveal">
+            <div class="item-meta">
+              <span class="item-date">Feb 2024 – Mar 2024</span>
+              <span class="item-place">Karaikudi, Tamil Nadu, India — Remote</span>
+            </div>
             <div class="timeline-card">
-              <span class="timeline-dot" aria-hidden="true"></span>
-              <div class="item-meta">Feb 2024 – Mar 2024 <span>·</span> Karaikudi, Tamil Nadu, India — Remote</div>
-              <h3>Website Development (HTML/CSS) <span>Imbed Software</span></h3>
-              <p>Built responsive websites using HTML and CSS.</p>
+              <h3>Website Development (HTML/CSS)</h3>
+              <p class="item-org">Imbed Software</p>
+              <p class="item-desc">Built responsive websites using HTML and CSS.</p>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="section section-muted" id="projects" aria-labelledby="projects-title">
+    <section class="section section-skills" id="skills" aria-labelledby="skills-title">
       <div class="container">
-        <div class="section-heading split-heading reveal">
-          <div>
-            <p class="eyebrow">Selected work</p>
-            <h2 id="projects-title">Projects that solve practical problems.</h2>
+        <header class="section-head reveal">
+          <p class="section-index"><span>03</span>Technical toolkit</p>
+          <div class="section-head-main">
+            <h2 id="skills-title">Tools I use to <em>ship.</em></h2>
+            <p class="section-lede skill-note">Select an outlined technology to filter matching project proof or inspect the related credentials.</p>
           </div>
-          <p>Production platforms, backend architectures, and applied full-stack systems.</p>
-        </div>
-
-        <div class="filter-bar project-filters reveal" role="group" aria-label="Filter projects by domain">
-          <button type="button" class="filter-pill" data-project-filter="all" aria-pressed="true">All (6)</button>
-          <button type="button" class="filter-pill" data-project-filter="fullstack" aria-pressed="false">Full-Stack</button>
-          <button type="button" class="filter-pill" data-project-filter="backend" aria-pressed="false">Backend &amp; APIs</button>
-          <button type="button" class="filter-pill" data-project-filter="ai" aria-pressed="false">AI &amp; Privacy</button>
-          <button type="button" class="filter-pill" data-project-filter="mobile" aria-pressed="false">Mobile</button>
-          <span class="filter-status" id="project-filter-status" aria-live="polite">Showing top 3 of 6 projects</span>
-        </div>
-
-        <div class="project-grid" id="project-grid">
-          <article class="project-card is-featured reveal" data-category="fullstack backend" data-skills="nextjs typescript nestjs postgresql prisma tailwind react nodejs">
-            <button type="button" class="project-image" data-dialog-open="modal-chapterwhen" aria-label="Open ChapterWhen architecture and case study">
-              <img class="media-light-surface" src="img/projects/chapterwhen/chapterwhen-home.webp" srcset="img/projects/chapterwhen/chapterwhen-home-sm.webp 640w, img/projects/chapterwhen/chapterwhen-home.webp 1440w" sizes="(max-width: 767px) calc(100vw - 48px), (max-width: 991px) 720px, 545px" alt="ChapterWhen Web Novels and Light Novels live platform interface" width="1440" height="900" loading="lazy" decoding="async">
-              <span class="image-overlay" aria-hidden="true">
-                <svg class="icon"><use href="#icon-arrow-up-right"/></svg>
-              </span>
-            </button>
-            <div class="project-body">
-              <div class="project-top">
-                <h3>ChapterWhen</h3>
-                <span class="project-type">Full-Stack Platform · PWA</span>
-              </div>
-              <p>Built and deployed a serialized web-novel reading and publishing platform using Next.js 16, NestJS 12, PostgreSQL, and Prisma 7. Delivers an offline-capable PWA reader with five themes, Tiptap Author Studio, DOCX/PDF manuscript import, and spoiler-guarded lore graphs.</p>
-              <div class="badges">
-                <span>Next.js 16</span>
-                <span>TypeScript</span>
-                <span>NestJS 12</span>
-                <span>PostgreSQL</span>
-                <span>Prisma 7</span>
-                <span>Tailwind CSS</span>
-              </div>
-              <div class="project-links">
-                <a class="text-link" href="https://www.chapterwhen.app" target="_blank" rel="noopener noreferrer">
-                  Live Platform
-                  <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg>
-                </a>
-                <button type="button" class="text-link text-link-button" data-dialog-open="modal-chapterwhen">
-                  Architecture &amp; Case Study
-                  <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
-                </button>
-                <span class="repo-status" title="Source repository is private">
-                  <svg class="icon" aria-hidden="true"><use href="#icon-lock"/></svg>
-                  Private Repo
-                </span>
-              </div>
-            </div>
-          </article>
-
-          <article class="project-card reveal delay-1" data-category="fullstack backend" data-skills="react nodejs express mongodb">
-            <button type="button" class="project-image" data-dialog-open="modal-rewear" aria-label="Open ReWear case study">
-              <img src="img/projects/rewear/rewear-homepage.webp" srcset="img/projects/rewear/rewear-homepage-sm.webp 640w, img/projects/rewear/rewear-homepage.webp 1600w" sizes="(max-width: 767px) calc(100vw - 48px), (max-width: 991px) 351px, 537px" alt="ReWear Clothing Exchange Marketplace interface" width="1600" height="900" loading="lazy" decoding="async">
-              <span class="image-overlay" aria-hidden="true">
-                <svg class="icon"><use href="#icon-arrow-up-right"/></svg>
-              </span>
-            </button>
-            <div class="project-body">
-              <div class="project-top">
-                <h3>ReWear</h3>
-                <span class="project-type">Clothing Exchange Marketplace</span>
-              </div>
-              <p>Built a full-stack clothing exchange marketplace using React, Node.js, Express.js, and MongoDB, implementing authentication, listings, swaps, image uploads, chat, dashboards, and role-based admin functionality.</p>
-              <div class="badges">
-                <span>React</span>
-                <span>Node.js</span>
-                <span>Express.js</span>
-                <span>MongoDB</span>
-              </div>
-              <div class="project-links">
-                <a class="text-link" href="https://rewear-swap.vercel.app/" target="_blank" rel="noopener noreferrer">
-                  Live Website
-                  <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg>
-                </a>
-                <a class="text-link" href="https://github.com/Paulson-2004/clothing-exchange-marketplace" target="_blank" rel="noopener noreferrer">
-                  GitHub
-                  <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
-                </a>
-                <button type="button" class="text-link text-link-button" data-dialog-open="modal-rewear">
-                  Details
-                  <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <article class="project-card reveal delay-2" data-category="fullstack backend" data-skills="react nodejs express postgresql tailwind">
-            <button type="button" class="project-image" data-dialog-open="modal-fingrow" aria-label="Open FinGrow case study">
-              <img class="media-light-surface" src="img/projects/fingrow/fingrow-dashboard.webp" srcset="img/projects/fingrow/fingrow-dashboard-sm.webp 640w, img/projects/fingrow/fingrow-dashboard.webp 1440w" sizes="(max-width: 767px) calc(100vw - 48px), (max-width: 991px) 351px, 537px" alt="FinGrow personal finance and habit tracking dashboard" width="1440" height="900" loading="lazy" decoding="async">
-              <span class="image-overlay" aria-hidden="true">
-                <svg class="icon"><use href="#icon-arrow-up-right"/></svg>
-              </span>
-            </button>
-            <div class="project-body">
-              <div class="project-top">
-                <h3>FinGrow</h3>
-                <span class="project-type">Personal Finance</span>
-              </div>
-              <p>A full-stack personal finance and habit-building web application combining cash flow tracking, streak mechanics, savings goals, and balance-sheet net worth management.</p>
-              <div class="badges">
-                <span>React</span>
-                <span>Node.js</span>
-                <span>PostgreSQL</span>
-                <span>Tailwind CSS</span>
-              </div>
-              <div class="project-links">
-                <a class="text-link" href="https://fingrow-habit-tracker.vercel.app/" target="_blank" rel="noopener noreferrer">
-                  Live Website
-                  <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg>
-                </a>
-                <a class="text-link" href="https://github.com/Paulson-2004/financial-habit-tracker" target="_blank" rel="noopener noreferrer">
-                  GitHub
-                  <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
-                </a>
-                <button type="button" class="text-link text-link-button" data-dialog-open="modal-fingrow">
-                  Details
-                  <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <article class="project-card reveal" data-category="ai backend mobile" data-skills="python flask flutter dart mysql postgresql ocr">
-            <button type="button" class="project-image" data-dialog-open="modal-privlock" aria-label="Open PrivLock AI case study">
-              <img class="media-light-surface" src="img/projects/privlock-ai/privlock-ai.webp" srcset="img/projects/privlock-ai/privlock-ai-sm.webp 640w, img/projects/privlock-ai/privlock-ai.webp 1440w" sizes="(max-width: 767px) calc(100vw - 48px), (max-width: 991px) 351px, 352px" alt="PrivLock AI intelligent PII detection and redaction interface" width="1440" height="810" loading="lazy" decoding="async">
-              <span class="image-overlay" aria-hidden="true">
-                <svg class="icon"><use href="#icon-arrow-up-right"/></svg>
-              </span>
-            </button>
-            <div class="project-body">
-              <div class="project-top">
-                <h3>PrivLock AI</h3>
-                <span class="project-type">AI &amp; Privacy</span>
-              </div>
-              <p>An AI-powered document privacy system that automates detection and redaction of sensitive information in PDF, Word, and image documents.</p>
-              <div class="badges">
-                <span>Python</span>
-                <span>Flutter</span>
-                <span>OCR</span>
-                <span>MySQL</span>
-              </div>
-              <div class="project-links">
-                <a class="text-link" href="https://privlock-ai.vercel.app" target="_blank" rel="noopener noreferrer">
-                  Live Website
-                  <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg>
-                </a>
-                <a class="text-link" href="https://github.com/Paulson-2004/Secure_PII_Redaction_System" target="_blank" rel="noopener noreferrer">
-                  GitHub
-                  <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
-                </a>
-                <button type="button" class="text-link text-link-button" data-dialog-open="modal-privlock">
-                  Details
-                  <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <article class="project-card reveal delay-1" data-category="fullstack backend" data-skills="python flask sqlserver html css">
-            <button type="button" class="project-image project-image-center" data-dialog-open="modal-ecotrack" aria-label="Open EcoTrack case study">
-              <img src="img/projects/eco-track/eco-tracker.webp" srcset="img/projects/eco-track/eco-tracker-sm.webp 640w, img/projects/eco-track/eco-tracker.webp 1600w" sizes="(max-width: 767px) calc(100vw - 48px), (max-width: 991px) 351px, 352px" alt="EcoTrack carbon footprint application" width="1600" height="743" loading="lazy" decoding="async">
-              <span class="image-overlay" aria-hidden="true">
-                <svg class="icon"><use href="#icon-arrow-up-right"/></svg>
-              </span>
-            </button>
-            <div class="project-body">
-              <div class="project-top">
-                <h3>EcoTrack</h3>
-                <span class="project-type">Web app</span>
-              </div>
-              <p>A full-stack carbon-footprint web application with secure authentication and data visualization to track and reduce carbon footprint.</p>
-              <div class="badges">
-                <span>Python</span>
-                <span>Flask</span>
-                <span>Full stack</span>
-              </div>
-              <div class="project-links">
-                <a class="text-link" href="https://github.com/Paulson-2004/EcoTrack-carbon_footprint_web_app" target="_blank" rel="noopener noreferrer">
-                  GitHub
-                  <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
-                </a>
-                <button type="button" class="text-link text-link-button" data-dialog-open="modal-ecotrack">
-                  Details
-                  <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <article class="project-card reveal delay-2" data-category="backend" data-skills="nodejs express javascript html css">
-            <button type="button" class="project-image project-image-center" data-dialog-open="modal-college-fees" aria-label="Open College Fees Checker case study">
-              <img class="media-light-surface" src="img/projects/college-fees/college-fees.webp" srcset="img/projects/college-fees/college-fees-sm.webp 640w, img/projects/college-fees/college-fees.webp 1600w" sizes="(max-width: 767px) calc(100vw - 48px), (max-width: 991px) 351px, 352px" alt="College Fees Checker application" width="1600" height="900" loading="lazy" decoding="async">
-              <span class="image-overlay" aria-hidden="true">
-                <svg class="icon"><use href="#icon-arrow-up-right"/></svg>
-              </span>
-            </button>
-            <div class="project-body">
-              <div class="project-top">
-                <h3>College Fees Checker</h3>
-                <span class="project-type">Web app</span>
-              </div>
-              <p>A dynamic fee-calculation system with a responsive interface for instant fee viewing.</p>
-              <div class="badges">
-                <span>Node.js</span>
-                <span>Express.js</span>
-                <span>JavaScript</span>
-              </div>
-              <div class="project-links">
-                <a class="text-link" href="https://github.com/Paulson-2004/college-fees-checker" target="_blank" rel="noopener noreferrer">
-                  GitHub
-                  <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
-                </a>
-                <button type="button" class="text-link text-link-button" data-dialog-open="modal-college-fees">
-                  Details
-                  <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
-                </button>
-              </div>
-            </div>
-          </article>
-        </div>
-
-        <div class="projects-controls reveal">
-          <button type="button" class="text-link projects-toggle-btn" id="projects-toggle" aria-expanded="false" aria-controls="project-grid">
-            <span>View all 6 projects</span>
-            <svg class="icon toggle-chevron" aria-hidden="true"><use href="#icon-angle-down"/></svg>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="skills" aria-labelledby="skills-title">
-      <div class="container">
-        <div class="section-heading reveal">
-          <p class="eyebrow">Technical toolkit</p>
-          <h2 id="skills-title">Tools I use to ship.</h2>
-        </div>
-        <p class="skill-note reveal">Select any technology pill below to filter matching project proof or inspect credentials.</p>
-        <div class="skills-grid reveal">
-          <div class="skill-card">
+        </header>
+        <div class="skills-grid">
+          <div class="skill-card reveal">
             <h3>Languages</h3>
             <div class="skill-chip-list">
-              <button type="button" class="skill-chip" data-skill-scroll="#education" data-cert-filter="java" aria-label="Java — view Java credentials">Java</button>
+              <button type="button" class="skill-chip" data-skill-scroll="#certifications" data-cert-filter="java" aria-label="Java — view Java credentials">Java</button>
               <button type="button" class="skill-chip" data-skill-key="typescript" aria-label="TypeScript — filter matching projects">TypeScript</button>
               <button type="button" class="skill-chip" data-skill-key="javascript" aria-label="JavaScript — filter matching projects">JavaScript</button>
               <button type="button" class="skill-chip" data-skill-key="python" aria-label="Python — filter matching projects">Python</button>
               <button type="button" class="skill-chip" data-skill-key="dart" aria-label="Dart — filter matching projects">Dart</button>
             </div>
           </div>
-          <div class="skill-card">
+          <div class="skill-card reveal">
             <h3>Frontend</h3>
             <div class="skill-chip-list">
               <button type="button" class="skill-chip" data-skill-key="react" aria-label="React — filter matching projects">React</button>
@@ -649,7 +710,7 @@
               <button type="button" class="skill-chip" data-skill-key="css" aria-label="CSS — filter matching projects">CSS</button>
             </div>
           </div>
-          <div class="skill-card">
+          <div class="skill-card reveal">
             <h3>Backend</h3>
             <div class="skill-chip-list">
               <button type="button" class="skill-chip" data-skill-key="nestjs" aria-label="NestJS — filter matching projects">NestJS</button>
@@ -660,7 +721,7 @@
               <span class="skill-chip skill-chip-static">REST APIs</span>
             </div>
           </div>
-          <div class="skill-card">
+          <div class="skill-card reveal">
             <h3>Databases</h3>
             <div class="skill-chip-list">
               <button type="button" class="skill-chip" data-skill-key="postgresql" aria-label="PostgreSQL — filter matching projects">PostgreSQL</button>
@@ -670,16 +731,16 @@
               <button type="button" class="skill-chip" data-skill-key="sqlserver" aria-label="SQL Server — filter matching projects">SQL Server (SSMS)</button>
             </div>
           </div>
-          <div class="skill-card">
+          <div class="skill-card reveal">
             <h3>Tools</h3>
             <div class="skill-chip-list">
-              <button type="button" class="skill-chip" data-skill-scroll="#education" data-cert-filter="gitdb" aria-label="Git &amp; GitHub — view GitHub Foundations credential">Git &amp; GitHub</button>
+              <button type="button" class="skill-chip" data-skill-scroll="#certifications" data-cert-filter="gitdb" aria-label="Git &amp; GitHub — view GitHub Foundations credential">Git &amp; GitHub</button>
               <span class="skill-chip skill-chip-static">Docker</span>
               <span class="skill-chip skill-chip-static">Cloudflare Workers</span>
               <span class="skill-chip skill-chip-static">Vercel</span>
             </div>
           </div>
-          <div class="skill-card">
+          <div class="skill-card reveal">
             <h3>Concepts</h3>
             <div class="skill-chip-list">
               <span class="skill-chip skill-chip-static">OOP · DSA · DBMS</span>
@@ -691,48 +752,52 @@
       </div>
     </section>
 
-    <section class="section section-muted" id="education" aria-labelledby="education-title">
+    <section class="section section-alt" id="education" aria-labelledby="education-title">
       <div class="container">
-        <div class="section-heading reveal">
-          <p class="eyebrow">Foundation</p>
-          <h2 id="education-title">Education &amp; certifications.</h2>
-        </div>
-        <div class="education-stack reveal">
-          <article class="education-card featured">
+        <header class="section-head reveal">
+          <p class="section-index"><span>04</span>Foundation</p>
+          <div class="section-head-main">
+            <h2 id="education-title">Education &amp; <em>certifications.</em></h2>
+          </div>
+        </header>
+        <div class="education-stack">
+          <article class="education-card featured reveal">
+            <span class="item-date">2022 – 2026</span>
             <div>
-              <span>2022 – 2026</span>
               <h3>B.E. Computer Science &amp; Engineering</h3>
               <p>Mount Zion College of Engineering and Technology · Anna University · Pudukkottai, Tamil Nadu</p>
               <strong>CGPA: 7.55 / 10</strong>
             </div>
           </article>
-          <article class="education-card">
+          <article class="education-card reveal">
+            <span class="item-date">2021 – 2022</span>
             <div>
-              <span>2021 – 2022</span>
               <h3>Higher Secondary Certificate</h3>
               <p>Seventh Day Adventist Matriculation Higher Secondary School · 81.17%</p>
             </div>
           </article>
-          <article class="education-card">
+          <article class="education-card reveal">
+            <span class="item-date">2019 – 2020</span>
             <div>
-              <span>2019 – 2020</span>
               <h3>Secondary School Certificate</h3>
               <p>Seventh Day Adventist Matriculation Higher Secondary School · 85.4%</p>
             </div>
           </article>
         </div>
 
-        <div class="certificate-gallery reveal delay-1">
-          <p class="eyebrow">Certifications</p>
-          <div class="filter-bar cert-filters" role="group" aria-label="Filter certifications by topic">
-            <button type="button" class="filter-pill" data-cert-filter="all" aria-pressed="true">All (7)</button>
-            <button type="button" class="filter-pill" data-cert-filter="java" aria-pressed="false">Java &amp; Backend</button>
-            <button type="button" class="filter-pill" data-cert-filter="gitdb" aria-pressed="false">Git &amp; DB</button>
-            <button type="button" class="filter-pill" data-cert-filter="ai" aria-pressed="false">AI &amp; Automation</button>
+        <div class="certificate-gallery" id="certifications">
+          <div class="cert-toolbar reveal">
+            <h3 class="subhead">Certifications</h3>
+            <div class="filter-bar cert-filters" role="group" aria-label="Filter certifications by topic">
+              <button type="button" class="filter-pill" data-cert-filter="all" aria-pressed="true">All (7)</button>
+              <button type="button" class="filter-pill" data-cert-filter="java" aria-pressed="false">Java &amp; Backend</button>
+              <button type="button" class="filter-pill" data-cert-filter="gitdb" aria-pressed="false">Git &amp; DB</button>
+              <button type="button" class="filter-pill" data-cert-filter="ai" aria-pressed="false">AI &amp; Automation</button>
+            </div>
             <span class="filter-status" id="cert-filter-status" aria-live="polite">Showing 7 of 7 certifications</span>
           </div>
           <div class="certificate-grid" id="certificate-grid">
-            <article class="certificate-card is-featured" data-cert-category="gitdb">
+            <article class="certificate-card is-featured reveal" data-cert-category="gitdb">
               <button class="certificate-image" type="button" data-certificate-title="GitHub Foundations" data-verify-url="https://www.datacamp.com/completed/statement-of-accomplishment/track/35e72466d176200ed3e1c2ea26f9deee54d7ba00?utm_medium=organic_social&amp;utm_campaign=sharewidget&amp;utm_content=soa" aria-label="View larger GitHub Foundations certificate">
                 <img class="media-light-surface" src="img/certificates/github-foundations-certificate.webp" alt="Certificate for GitHub Foundations" width="1600" height="923" loading="lazy" decoding="async">
                 <span class="certificate-zoom" aria-hidden="true">
@@ -749,7 +814,7 @@
               </div>
             </article>
 
-            <article class="certificate-card" data-cert-category="java">
+            <article class="certificate-card reveal" data-cert-category="java">
               <button class="certificate-image" type="button" data-certificate-title="Getting Started with Full Stack Java Development" data-verify-url="https://simpli-web.app.link/e/W7b1KVlYn7b" aria-label="View larger Getting Started with Full Stack Java Development certificate">
                 <img class="media-light-surface" src="img/certificates/simplilearn-full-stack-java-development-certificate.webp" alt="Certificate for Getting Started with Full Stack Java Development" width="1600" height="1131" loading="lazy" decoding="async">
                 <span class="certificate-zoom" aria-hidden="true">
@@ -766,7 +831,7 @@
               </div>
             </article>
 
-            <article class="certificate-card" data-cert-category="java">
+            <article class="certificate-card reveal" data-cert-category="java">
               <button class="certificate-image" type="button" data-certificate-title="Object Oriented Programming in Java" data-verify-url="https://www.coursera.org/account/accomplishments/verify/QA5HMNOP1EZ5" aria-label="View larger Object Oriented Programming in Java certificate">
                 <img class="media-light-surface" src="img/certificates/ibm-object-oriented-programming-in-java-coursera-certificate.webp" alt="Certificate for Object Oriented Programming in Java" width="1024" height="791" loading="lazy" decoding="async">
                 <span class="certificate-zoom" aria-hidden="true">
@@ -783,7 +848,7 @@
               </div>
             </article>
 
-            <article class="certificate-card" data-cert-category="java">
+            <article class="certificate-card reveal" data-cert-category="java">
               <button class="certificate-image" type="button" data-certificate-title="Java Programming for Beginners" data-verify-url="https://www.coursera.org/account/accomplishments/verify/PGZVJNFGEY5O" aria-label="View larger Java Programming for Beginners certificate">
                 <img class="media-light-surface" src="img/certificates/ibm-java-programming-coursera-certificate.webp" alt="Certificate for Java Programming for Beginners" width="1024" height="791" loading="lazy" decoding="async">
                 <span class="certificate-zoom" aria-hidden="true">
@@ -800,7 +865,7 @@
               </div>
             </article>
 
-            <article class="certificate-card" data-cert-category="ai">
+            <article class="certificate-card reveal" data-cert-category="ai">
               <button class="certificate-image" type="button" data-certificate-title="Artificial Intelligence IBM SkillsBuild Advanced IT Skills Program" data-verify-url="https://verify.ictacademy.in/Certificate.aspx?c=/aJGWXYlcOnveZMG9vmaB1sPHsIJvHpOySO/kL00aBfk7n69NnSW1x85tUReK6++" aria-label="View larger Artificial Intelligence IBM SkillsBuild certificate">
                 <img class="media-light-surface" src="img/certificates/ibm-skillsbuild-certificate.webp" alt="Certificate for Artificial Intelligence IBM SkillsBuild" width="1023" height="733" loading="lazy" decoding="async">
                 <span class="certificate-zoom" aria-hidden="true">
@@ -817,7 +882,7 @@
               </div>
             </article>
 
-            <article class="certificate-card" data-cert-category="gitdb">
+            <article class="certificate-card reveal" data-cert-category="gitdb">
               <button class="certificate-image" type="button" data-certificate-title="MongoDB Basics for Students" data-verify-url="https://www.credly.com/badges/5af1c57c-497d-4b46-a900-38414bf2628d" aria-label="View larger MongoDB Basics for Students certificate">
                 <img class="media-light-surface" src="img/certificates/mongodb-certificate.webp" alt="Certificate for MongoDB Basics for Students" width="1600" height="1132" loading="lazy" decoding="async">
                 <span class="certificate-zoom" aria-hidden="true">
@@ -835,7 +900,7 @@
             </article>
 
             <!-- No RPA Foundation Course verification URL exists in the project history. -->
-            <article class="certificate-card" data-cert-category="ai">
+            <article class="certificate-card reveal" data-cert-category="ai">
               <button class="certificate-image" type="button" data-certificate-title="RPA Foundation Course" aria-label="View larger RPA Foundation Course certificate">
                 <img src="img/certificates/uipath-certificate.webp" alt="Certificate for RPA Foundation Course" width="1600" height="1130" loading="lazy" decoding="async">
                 <span class="certificate-zoom" aria-hidden="true">
@@ -854,12 +919,14 @@
     </section>
 
     <section class="section section-updates" id="updates" aria-labelledby="updates-title">
-      <div class="container">
-        <div class="section-heading reveal">
-          <p class="eyebrow">Activity</p>
-          <h2 id="updates-title">Recent updates.</h2>
-          <p>Notable additions and technical refinements to this portfolio.</p>
-        </div>
+      <div class="container updates-grid">
+        <header class="section-head section-head-compact reveal">
+          <p class="section-index"><span>05</span>Activity</p>
+          <div class="section-head-main">
+            <h2 id="updates-title">Recent updates.</h2>
+            <p class="section-lede">Notable additions and technical refinements to this portfolio.</p>
+          </div>
+        </header>
         <ul class="updates-list reveal" id="updates-list">
           <li class="update-item">
             <time class="update-date" datetime="2026-11">Nov 2026</time>
@@ -882,84 +949,74 @@
     </section>
 
     <section class="contact-section" id="contact" aria-labelledby="contact-title">
-      <div class="container contact-grid">
-        <div class="reveal">
-          <p class="eyebrow">Let’s connect</p>
-          <h2 id="contact-title">Let’s build something reliable.</h2>
-          <p>I am seeking an entry-level Java Full Stack Developer or Software Developer role where I can contribute to dependable web and mobile applications.</p>
-          <div class="contact-cta-row">
-            <a class="button button-light" href="mailto:jpaulson2004@gmail.com?subject=Portfolio%20Enquiry">
-              Start a conversation
-              <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
-            </a>
-            <button type="button" class="button button-ghost-light" data-dialog-open="resumeModal">
-              <svg class="icon" aria-hidden="true"><use href="#icon-file-text"/></svg>
-              View résumé
-            </button>
+      <div class="container">
+        <p class="section-index reveal"><span>06</span>Let’s connect</p>
+        <div class="contact-grid">
+          <div class="contact-main reveal">
+            <h2 id="contact-title">Let’s build something <em>reliable.</em></h2>
+            <p>I am seeking an entry-level Java Full Stack Developer or Software Developer role where I can contribute to dependable web and mobile applications.</p>
+            <div class="contact-cta-row">
+              <a class="button button-primary" href="mailto:jpaulson2004@gmail.com?subject=Portfolio%20Enquiry">
+                Start a conversation
+                <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+              </a>
+              <button type="button" class="button button-secondary" data-dialog-open="resumeModal">
+                <svg class="icon" aria-hidden="true"><use href="#icon-file-text"/></svg>
+                View résumé
+              </button>
+            </div>
           </div>
-        </div>
-        <address class="contact-details reveal delay-1">
-          <div class="contact-email-row">
-            <a href="mailto:jpaulson2004@gmail.com" class="contact-row-link">
-              <span class="contact-icon-box" aria-hidden="true">
-                <svg class="icon"><use href="#icon-mail"/></svg>
+          <address class="contact-details reveal">
+            <div class="contact-row contact-email-row">
+              <span class="contact-label">Email</span>
+              <a href="mailto:jpaulson2004@gmail.com" class="contact-value contact-row-link">jpaulson2004@gmail.com</a>
+              <button type="button" class="contact-action copy-email-btn" data-copy-email="jpaulson2004@gmail.com" aria-label="Copy email address jpaulson2004@gmail.com">
+                <svg class="icon copy-icon" aria-hidden="true"><use href="#icon-copy"/></svg>
+                <svg class="icon check-icon" aria-hidden="true"><use href="#icon-check"/></svg>
+                <span>Copy</span>
+              </button>
+            </div>
+            <div class="contact-row phone-row-slot">
+              <span class="contact-label">Phone</span>
+              <span class="contact-value" id="phone-slot" aria-live="polite">
+                <strong>Available on request</strong>
               </span>
-              <span>
-                <small>Email</small>
-                <strong>jpaulson2004@gmail.com</strong>
-              </span>
-            </a>
-            <button type="button" class="copy-email-btn" data-copy-email="jpaulson2004@gmail.com" aria-label="Copy email address jpaulson2004@gmail.com">
-              <svg class="icon copy-icon" aria-hidden="true"><use href="#icon-copy"/></svg>
-              <svg class="icon check-icon" aria-hidden="true"><use href="#icon-check"/></svg>
-              <span>Copy</span>
-            </button>
-          </div>
-          <div class="phone-row-slot">
-            <div class="contact-row-static">
-              <span class="contact-icon-box" aria-hidden="true">
-                <svg class="icon"><use href="#icon-phone"/></svg>
-              </span>
-              <span>
-                <small>Phone</small>
-                <span id="phone-slot" aria-live="polite">
-                  <strong>Available on request</strong>
-                </span>
+              <button type="button" class="contact-action reveal-phone-btn" id="reveal-phone-btn" aria-controls="phone-slot" aria-expanded="false">
+                Reveal phone
+              </button>
+            </div>
+            <div class="contact-row">
+              <span class="contact-label">Location</span>
+              <span class="contact-value">Dharapuram, Tamil Nadu, India</span>
+            </div>
+            <div class="contact-row">
+              <span class="contact-label">Profiles</span>
+              <span class="contact-value contact-social">
+                <a href="https://github.com/Paulson-2004" target="_blank" rel="noopener noreferrer">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
+                  GitHub
+                </a>
+                <a href="https://www.linkedin.com/in/paulson-j-at2004/" target="_blank" rel="noopener noreferrer">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-linkedin"/></svg>
+                  LinkedIn
+                </a>
+                <a href="https://leetcode.com/u/Paulson_2004/" target="_blank" rel="noopener noreferrer">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-code"/></svg>
+                  LeetCode
+                </a>
               </span>
             </div>
-            <button type="button" class="reveal-phone-btn" id="reveal-phone-btn" aria-controls="phone-slot" aria-expanded="false">
-              Reveal phone
-            </button>
-          </div>
-          <div class="contact-row-static">
-            <span class="contact-icon-box" aria-hidden="true">
-              <svg class="icon"><use href="#icon-map-pin"/></svg>
-            </span>
-            <span>
-              <small>Location</small>
-              <strong>Dharapuram, Tamil Nadu, India</strong>
-            </span>
-          </div>
-          <p class="contact-social">
-            <a href="https://github.com/Paulson-2004" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-              <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
-            </a>
-            <a href="https://www.linkedin.com/in/paulson-j-at2004/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-              <svg class="icon" aria-hidden="true"><use href="#icon-linkedin"/></svg>
-            </a>
-            <a href="https://leetcode.com/u/Paulson_2004/" target="_blank" rel="noopener noreferrer" aria-label="LeetCode">
-              <svg class="icon" aria-hidden="true"><use href="#icon-code"/></svg>
-            </a>
-          </p>
-        </address>
+          </address>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container">
-      <span>© <span id="year"></span> Paulson J.</span>
-      <a href="#top">
+    <div class="container footer-grid">
+      <p class="footer-sign"><span class="brand-mark" aria-hidden="true">PJ</span><span>© <span id="year"></span> Paulson J.</span></p>
+      <p class="footer-colophon">Built with HTML, CSS, and vanilla JavaScript. Hosted on Cloudflare Workers.</p>
+      <a class="footer-top" href="#top">
         Back to top
         <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up"/></svg>
       </a>
@@ -1444,6 +1501,6 @@
     </div>
   </dialog>
 
-  <script src="js/custom.js?v=20261125-8" defer></script>
+  <script src="js/custom.js?v=20261202-2" defer></script>
 </body>
 </html>

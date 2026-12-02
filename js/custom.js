@@ -1,10 +1,11 @@
-/* Progressive enhancements: theme manager, scroll tracking, reveals, mobile drawer, native <dialog> modals, and toast feedback. */
+/* Progressive enhancements: theme manager, scroll tracking, active-nav indicator, staggered reveals, mobile drawer, native <dialog> modals, and toast feedback. */
 (function () {
   function init() {
     const root = document.documentElement;
     const header = document.querySelector('.site-header');
     const progressBar = document.querySelector('.nav-progress');
     const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+    const navIndicator = document.querySelector('.nav-indicator');
     const menuToggle = document.querySelector('.navbar-toggler');
     const navDrawer = document.getElementById('primary-nav');
     const themeToggle = document.getElementById('theme-toggle');
@@ -14,9 +15,9 @@
 
     if (year) year.textContent = new Date().getFullYear();
 
-    /* ---------- 3-mode theme manager (System default / Light / Dark) ---------- */
+    /* ---------- 3-mode theme manager (Dark default / Light / System) ---------- */
     const THEME_KEY = 'portfolio_theme_v1';
-    const THEME_MODES = ['system', 'light', 'dark'];
+    const THEME_MODES = ['dark', 'light', 'system'];
     const THEME_LABELS = { light: 'Light', dark: 'Dark', system: 'System' };
     const colorSchemeQuery = window.matchMedia
       ? window.matchMedia('(prefers-color-scheme: dark)')
@@ -27,9 +28,9 @@
         const saved = localStorage.getItem(THEME_KEY);
         if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
       } catch (err) {
-        // Storage blocked or unavailable; fall back to system default.
+        // Storage blocked or unavailable; fall back to the dark default.
       }
-      return 'system';
+      return 'dark';
     };
 
     const writeStoredMode = (mode) => {
@@ -42,7 +43,7 @@
 
     const resolveTheme = (mode) => {
       if (mode === 'system') {
-        return colorSchemeQuery && colorSchemeQuery.matches ? 'dark' : 'light';
+        return !colorSchemeQuery || colorSchemeQuery.matches ? 'dark' : 'light';
       }
       return mode;
     };
@@ -95,13 +96,35 @@
     }
 
     /* ---------- Active section + scroll progress hairline ---------- */
+    let activeLinkId = '';
+
+    // Slides a hairline under the active desktop nav link using transforms only.
+    const positionNavIndicator = () => {
+      if (!navIndicator) return;
+      const activeLink = navLinks.find((link) => link.classList.contains('active'));
+      const parent = navIndicator.offsetParent;
+      if (!activeLink || !parent || window.innerWidth <= 991) return;
+      const parentRect = parent.getBoundingClientRect();
+      const linkRect = activeLink.getBoundingClientRect();
+      const inset = 12;
+      const x = linkRect.left - parentRect.left + inset;
+      const width = Math.max(1, linkRect.width - inset * 2);
+      navIndicator.style.transform = `translateX(${x.toFixed(1)}px) scaleX(${width.toFixed(1)})`;
+      if (!navIndicator.classList.contains('is-ready')) {
+        window.requestAnimationFrame(() => navIndicator.classList.add('is-ready'));
+      }
+    };
+
     const setActiveLink = (id) => {
+      if (id === activeLinkId) return;
+      activeLinkId = id;
       navLinks.forEach((link) => {
         const isActive = link.getAttribute('href') === `#${id}`;
         link.classList.toggle('active', isActive);
         if (isActive) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
       });
+      positionNavIndicator();
     };
 
     const sections = navLinks
@@ -123,6 +146,7 @@
         id: section.id,
         top: section.offsetTop,
       }));
+      positionNavIndicator();
     };
 
     let scrollFrame = 0;
@@ -185,8 +209,14 @@
       { passive: true }
     );
 
-    /* ---------- Scroll reveals ---------- */
+    /* ---------- Scroll reveals (staggered among sibling reveal elements) ---------- */
     const revealEls = Array.from(document.querySelectorAll('.reveal'));
+    revealEls.forEach((el) => {
+      if (!el.parentElement) return;
+      const siblings = Array.from(el.parentElement.children).filter((child) => child.classList.contains('reveal'));
+      const index = siblings.indexOf(el);
+      if (index > 0) el.style.setProperty('--reveal-delay', `${Math.min(index, 4) * 70}ms`);
+    });
     if ('IntersectionObserver' in window) {
       const revealObserver = new IntersectionObserver(
         (entries, observer) => {
@@ -197,7 +227,7 @@
             }
           });
         },
-        { threshold: 0.08, rootMargin: '0px 0px -32px 0px' }
+        { threshold: 0.12, rootMargin: '0px 0px -48px 0px' }
       );
       revealEls.forEach((el) => revealObserver.observe(el));
     } else {
@@ -229,6 +259,10 @@
 
       navLinks.forEach((link) => {
         link.addEventListener('click', () => setMenuOpen(false));
+      });
+
+      document.querySelectorAll('.nav-drawer [data-dialog-open]').forEach((trigger) => {
+        trigger.addEventListener('click', () => setMenuOpen(false));
       });
 
       document.addEventListener('click', (event) => {
@@ -559,19 +593,27 @@
     /* ---------- Certificate filters & lightbox carousel ---------- */
     const certGrid = document.getElementById('certificate-grid');
     const certCards = certGrid ? Array.from(certGrid.querySelectorAll('.certificate-card')) : [];
-    const certFilterBtns = Array.from(document.querySelectorAll('[data-cert-filter]'));
+    const certFilterBtns = Array.from(document.querySelectorAll('.cert-filters [data-cert-filter]'));
     const certFilterStatus = document.getElementById('cert-filter-status');
 
     const applyCertFilter = (filterKey) => {
       if (!certCards.length) return;
-      const key = filterKey || 'all';
+      const key = (filterKey || 'all').toLowerCase();
       let visibleCount = 0;
 
+      if (key !== 'all') {
+        const certToolbar = document.querySelector('.cert-toolbar.reveal');
+        if (certToolbar) certToolbar.classList.add('is-visible');
+      }
+
       certCards.forEach((card) => {
-        const cats = (card.dataset.certCategory || '').split(/\s+/).filter(Boolean);
+        const cats = (card.dataset.certCategory || '').toLowerCase().split(/\s+/).filter(Boolean);
         const matches = key === 'all' || cats.includes(key);
         card.hidden = !matches;
-        if (matches) visibleCount += 1;
+        if (matches) {
+          if (key !== 'all') card.classList.add('is-visible');
+          visibleCount += 1;
+        }
       });
 
       certFilterBtns.forEach((btn) => {
@@ -752,11 +794,18 @@
           btn.setAttribute('aria-pressed', String(btn.dataset.projectFilter === 'all'));
         });
       } else if (mode === 'skill' && skillKey) {
+        const normalizedKey = skillKey.toLowerCase();
+        const projectsSection = document.getElementById('projects');
+        if (projectsSection) {
+          projectsSection.querySelectorAll('.section-head.reveal, .project-toolbar.reveal').forEach((el) => {
+            el.classList.add('is-visible');
+          });
+        }
         projectGrid.classList.add('is-filtered');
         const matchedCards = [];
         projectCards.forEach((card) => {
-          const skills = (card.dataset.skills || '').split(/\s+/).filter(Boolean);
-          const matches = skills.includes(skillKey);
+          const skills = (card.dataset.skills || '').toLowerCase().split(/\s+/).filter(Boolean);
+          const matches = skills.includes(normalizedKey);
           card.hidden = !matches;
           if (matches) {
             card.classList.add('is-visible');
