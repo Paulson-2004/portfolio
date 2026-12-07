@@ -1,0 +1,318 @@
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import {
+  containsProtectedPhonePattern,
+  extractCssUrls,
+  extractDataGalleryPayloads,
+  extractRootCspFromHeaders,
+  runSiteVerification,
+  stripCssComments,
+  validateSitemapXml,
+} from '../verify-site.mjs';
+
+const THIS_DIR = path.dirname(fileURLToPath(import.meta.url));
+const REAL_REPO_ROOT = path.resolve(THIS_DIR, '..', '..');
+
+function makeReporter() {
+  const passes = [];
+  const warnings = [];
+  const failures = [];
+  return {
+    passes,
+    warnings,
+    failures,
+    pass(label, detail = '') {
+      passes.push(detail ? `${label}: ${detail}` : label);
+    },
+    warn(label, detail) {
+      warnings.push(`${label}: ${detail}`);
+    },
+    fail(label, detail) {
+      failures.push(`${label}: ${detail}`);
+    },
+  };
+}
+
+function buildMinimalValidSite(tempRoot, { useDoubleQuotedGallery = false } = {}) {
+  const inlineScript = "\n    (function () { var k = 'portfolio_theme_v1'; }());\n  ";
+  const hash = crypto.createHash('sha256').update(inlineScript, 'utf8').digest('base64');
+
+  fs.mkdirSync(path.join(tempRoot, 'css'), { recursive: true });
+  fs.mkdirSync(path.join(tempRoot, 'js'), { recursive: true });
+  fs.mkdirSync(path.join(tempRoot, 'img'), { recursive: true });
+  fs.mkdirSync(path.join(tempRoot, 'docs'), { recursive: true });
+  fs.mkdirSync(path.join(tempRoot, 'scripts'), { recursive: true });
+  fs.mkdirSync(path.join(tempRoot, '.github', 'resume-sync'), { recursive: true });
+
+  fs.writeFileSync(path.join(tempRoot, 'img', 'shot.webp'), 'webp-bytes');
+  fs.writeFileSync(path.join(tempRoot, 'img', 'resume-preview.webp'), 'webp-bytes');
+  fs.writeFileSync(path.join(tempRoot, 'img', 'resume-preview.jpg'), 'jpg-bytes');
+  fs.writeFileSync(path.join(tempRoot, 'docs', 'Paulson_J_Resume.pdf'), '%PDF-1.4');
+  fs.writeFileSync(path.join(tempRoot, 'package.json'), '{"name":"tmp"}\n');
+  fs.writeFileSync(path.join(tempRoot, '.assetsignore'), 'scripts/\npackage.json\n');
+  fs.writeFileSync(path.join(tempRoot, 'css', 'style.css'), '/* url("img/missing-commented.webp") */\nbody { background: url("../img/shot.webp"); }\n');
+  fs.writeFileSync(path.join(tempRoot, 'js', 'custom.js'), 'console.log("ok");\n');
+  fs.writeFileSync(path.join(tempRoot, 'scripts', 'helper.mjs'), 'export const x = 1;\n');
+  fs.writeFileSync(
+    path.join(tempRoot, '.github', 'resume-sync', 'manifest.json'),
+    JSON.stringify({ sync: { shortVersion: '20261207-abc123' } }),
+  );
+  fs.writeFileSync(
+    path.join(tempRoot, 'sitemap.xml'),
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://paulsonj.me/</loc><lastmod>2026-12-07</lastmod></url>\n</urlset>\n',
+  );
+
+  // Place /docs/* BEFORE /* to verify rule-order independence.
+  const headers = [
+    '/docs/*',
+    '  ! Content-Security-Policy',
+    "  Content-Security-Policy: default-src 'none'; object-src 'none'",
+    '',
+    '/docs/Paulson_J_Resume.pdf',
+    '  ! Content-Security-Policy',
+    "  Content-Security-Policy: default-src 'none'; object-src 'self'",
+    '',
+    '/*',
+    `  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-${hash}' https://static.cloudflareinsights.com; connect-src 'self'; object-src 'none'; frame-ancestors 'none'`,
+    '',
+  ].join('\n');
+  fs.writeFileSync(path.join(tempRoot, '_headers'), headers, 'utf8');
+
+  const galleryJson = '[{"src":"img/shot.webp"}]';
+  const galleryAttr = useDoubleQuotedGallery
+    ? `data-gallery="${galleryJson.replace(/"/g, '&quot;')}"`
+    : `data-gallery='${galleryJson}'`;
+
+  const indexHtml = [
+    '<!doctype html><html><head>',
+    `<script>${inlineScript}</script>`,
+    '<link href="css/style.css?v=1" rel="stylesheet">',
+    '<script type="application/ld+json">{"@type":"Person","url":"https://paulsonj.me/"}</script>',
+    '</head><body>',
+    '<svg><symbol id="icon-ok"></symbol></svg>',
+    '<svg><use href="#icon-ok"/></svg>',
+    `<figure class="dialog-gallery" ${galleryAttr}></figure>`,
+    '<a id="cert-lb-verify" hidden>Verify</a>',
+    '<div id="resumeModal">',
+    '  <a href="docs/Paulson_J_Resume.pdf?v=20261207-abc123">Download</a>',
+    '  <a href="docs/Paulson_J_Resume.pdf?v=20261207-abc123">Open</a>',
+    '  <source data-srcset="img/resume-preview.webp?v=20261207-abc123">',
+    '  <img id="resume-preview-img" data-src="img/resume-preview.jpg?v=20261207-abc123">',
+    '</div>',
+    '<script src="js/custom.js?v=1" defer></script>',
+    '</body></html>',
+  ].join('\n');
+
+  const notFoundHtml = [
+    '<!doctype html><html><head>',
+    `<script>${inlineScript}</script>`,
+    '<link href="/css/style.css?v=1" rel="stylesheet">',
+    '</head><body>',
+    '<svg><use href="#icon-ok"/></svg>',
+    '<script src="/js/custom.js?v=1" defer></script>',
+    '</body></html>',
+  ].join('\n');
+
+  fs.writeFileSync(path.join(tempRoot, 'index.html'), indexHtml, 'utf8');
+  fs.writeFileSync(path.join(tempRoot, '404.html'), notFoundHtml, 'utf8');
+}
+
+test('extractRootCspFromHeaders scopes strictly to /* regardless of rule order', () => {
+  const orderedReordered = [
+    '/docs/*',
+    "  Content-Security-Policy: default-src 'none'; object-src 'self'",
+    '',
+    '/*',
+    "  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-ROOT=' https://static.cloudflareinsights.com",
+  ].join('\n');
+  const rep1 = makeReporter();
+  const res1 = extractRootCspFromHeaders(orderedReordered, rep1);
+  assert.equal(rep1.failures.length, 0);
+  assert.ok(res1.rootCsp.includes("'sha256-ROOT='"));
+
+  const missingRoot = "/docs/*\n  Content-Security-Policy: default-src 'none'\n";
+  const rep2 = makeReporter();
+  assert.equal(extractRootCspFromHeaders(missingRoot, rep2), null);
+  assert.match(rep2.failures[0], /missing the root "\/\*"/);
+
+  const missingRootCsp = '/*\n  X-Frame-Options: DENY\n';
+  const rep3 = makeReporter();
+  assert.equal(extractRootCspFromHeaders(missingRootCsp, rep3), null);
+  assert.match(rep3.failures[0], /missing a Content-Security-Policy/);
+
+  const dupRootCsp = "/*\n  Content-Security-Policy: default-src 'none'\n  Content-Security-Policy: default-src 'self'\n";
+  const rep4 = makeReporter();
+  assert.equal(extractRootCspFromHeaders(dupRootCsp, rep4), null);
+  assert.match(rep4.failures[0], /2 Content-Security-Policy/);
+
+  const dupRootBlock = "/*\n  Content-Security-Policy: default-src 'none'\n\n/*\n  Content-Security-Policy: default-src 'none'\n";
+  const rep5 = makeReporter();
+  assert.equal(extractRootCspFromHeaders(dupRootBlock, rep5), null);
+  assert.match(rep5.failures[0], /duplicate root "\/\*"/);
+});
+
+test('stripCssComments and extractCssUrls ignore comments while preserving quoted comment-like URLs', () => {
+  const css = [
+    "/* commented: background: url('/img/ghost.webp'); */",
+    "a { background: url('/img/example.webp'); }",
+    'b { background: url("https://example.com/*not-a-comment*/img.png"); }',
+    "c { background: url('data:image/svg+xml,<svg></svg>'); }",
+    'd { background: url(../fonts/inter.woff2); }',
+  ].join('\n');
+
+  const stripped = stripCssComments(css);
+  assert.equal(stripped.includes('ghost.webp'), false);
+  assert.deepEqual(extractCssUrls(css), [
+    '/img/example.webp',
+    'https://example.com/*not-a-comment*/img.png',
+    'data:image/svg+xml,<svg></svg>',
+    '../fonts/inter.woff2',
+  ]);
+});
+
+test('extractDataGalleryPayloads handles single quotes, double quotes, whitespace, and absence', () => {
+  const html = [
+    '<div data-note="ignored" data-gallery=\'[{"src":"img/a.webp"}]\'></div>',
+    '<figure class="dialog-gallery" data-other="x" data-gallery = "[{&quot;src&quot;:&quot;img/b.webp&quot;}]"></figure>',
+    '<p>data-gallery=\'[{"src":"not-an-attr"}]\'</p>',
+  ].join('\n');
+
+  const payloads = extractDataGalleryPayloads(html);
+  assert.equal(payloads.length, 2);
+  assert.deepEqual(JSON.parse(payloads[0]), [{ src: 'img/a.webp' }]);
+  assert.deepEqual(JSON.parse(payloads[1]), [{ src: 'img/b.webp' }]);
+
+  assert.deepEqual(extractDataGalleryPayloads('<div><p>No gallery</p></div>'), []);
+});
+
+test('validateSitemapXml validates all <loc> entries and rejects malformed or foreign origins', () => {
+  const single = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://paulsonj.me/</loc><lastmod>2026-12-07</lastmod></url></urlset>';
+  const rep1 = makeReporter();
+  assert.deepEqual(validateSitemapXml(single, rep1), ['https://paulsonj.me/']);
+  assert.equal(rep1.failures.length, 0);
+
+  const multiFuture = [
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    '  <url><loc>https://paulsonj.me/</loc><lastmod>2026-12-07</lastmod></url>',
+    '  <url><loc>https://paulsonj.me/projects/chapterwhen/</loc><lastmod>2026-12-07</lastmod></url>',
+    '</urlset>',
+  ].join('\n');
+  const rep2 = makeReporter();
+  assert.deepEqual(validateSitemapXml(multiFuture, rep2), [
+    'https://paulsonj.me/',
+    'https://paulsonj.me/projects/chapterwhen/',
+  ]);
+  assert.equal(rep2.failures.length, 0);
+
+  const foreignOrigin = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://paulsonj.me/</loc><lastmod>2026-12-07</lastmod></url><url><loc>https://evil.example/phish</loc><lastmod>2026-12-07</lastmod></url></urlset>';
+  const rep3 = makeReporter();
+  validateSitemapXml(foreignOrigin, rep3);
+  assert.match(rep3.failures[0], /canonical origin https:\/\/paulsonj\.me/);
+
+  const malformedUrl = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>not a valid url</loc><lastmod>2026-12-07</lastmod></url></urlset>';
+  const rep4 = makeReporter();
+  validateSitemapXml(malformedUrl, rep4);
+  assert.match(rep4.failures[0], /malformed/);
+
+  const emptySitemap = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>';
+  const rep5 = makeReporter();
+  validateSitemapXml(emptySitemap, rep5);
+  assert.match(rep5.failures[0], /at least one <loc>/);
+});
+
+test('containsProtectedPhonePattern catches all formatted variants without flagging unrelated numbers', () => {
+  const firstHalf = String.fromCharCode(57, 51, 54, 48, 57);
+  const secondHalf = String.fromCharCode(53, 56, 52, 55, 57);
+
+  for (const sep of [' ', '', '-', '.']) {
+    const sample = `Contact: ${firstHalf}${sep}${secondHalf}`;
+    assert.equal(containsProtectedPhonePattern(sample, { isHtml: true }), true, `Expected match for separator "${sep}"`);
+    assert.equal(containsProtectedPhonePattern(`const s = "${sample}";`, { isHtml: false }), true);
+  }
+  assert.equal(containsProtectedPhonePattern(`+91 ${firstHalf} ${secondHalf}`, { isHtml: true }), true);
+  assert.equal(containsProtectedPhonePattern('href="tel:+15550100"', { isHtml: true }), true);
+
+  // Legitimate dynamic builder in js/custom.js and unrelated numeric content must pass.
+  assert.equal(containsProtectedPhonePattern('link.href = `tel:${groups.join("")}`;', { isHtml: false }), false);
+  assert.equal(containsProtectedPhonePattern('id="20261207" width="1440" data-id="93609058479"', { isHtml: true }), false);
+});
+
+test('runSiteVerification integration checks reordered _headers, double-quoted gallery, invalid gallery, and sanitized privacy failures', (t) => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-site-test-'));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+
+  buildMinimalValidSite(tmp, { useDoubleQuotedGallery: true });
+  const okRes = runSiteVerification({ repoRoot: tmp, strictEol: true, platform: 'linux', minGalleries: 1 });
+  assert.equal(okRes.ok, true, `Unexpected failures: ${okRes.failures.join('; ')}`);
+
+  // Inject invalid gallery JSON and verify failure.
+  const idxPath = path.join(tmp, 'index.html');
+  const origHtml = fs.readFileSync(idxPath, 'utf8');
+  fs.writeFileSync(idxPath, origHtml.replace('[{&quot;src&quot;:&quot;img/shot.webp&quot;}]', '{bad-json'));
+  const badGalleryRes = runSiteVerification({ repoRoot: tmp, strictEol: true, platform: 'linux', minGalleries: 1 });
+  assert.equal(badGalleryRes.ok, false);
+  assert.ok(badGalleryRes.failures.some((f) => f.includes('Gallery JSON')));
+
+  // Restore valid HTML, inject hyphenated phone into js/custom.js, verify sanitized failure message.
+  fs.writeFileSync(idxPath, origHtml);
+  const firstHalf = String.fromCharCode(57, 51, 54, 48, 57);
+  const secondHalf = String.fromCharCode(53, 56, 52, 55, 57);
+  const jsPath = path.join(tmp, 'js', 'custom.js');
+  fs.writeFileSync(jsPath, `const phone = "${firstHalf}-${secondHalf}";\n`);
+  const privacyRes = runSiteVerification({ repoRoot: tmp, strictEol: true, platform: 'linux', minGalleries: 1 });
+  assert.equal(privacyRes.ok, false);
+  const privacyFail = privacyRes.failures.find((f) => f.includes('Privacy invariant failed'));
+  assert.ok(privacyFail, 'Expected Privacy invariant failed message');
+  assert.equal(privacyFail.includes(firstHalf), false, 'Failure message must never echo phone digits');
+  assert.equal(privacyFail.includes(secondHalf), false, 'Failure message must never echo phone digits');
+});
+
+test('git diff --check catches committed trailing whitespace and conflict markers in PR range', (t) => {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'git-diff-check-test-'));
+  t.after(() => fs.rmSync(repo, { recursive: true, force: true }));
+
+  const git = (args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  git(['init']);
+  git(['config', 'user.name', 'Test User']);
+  git(['config', 'user.email', 'test@example.com']);
+
+  fs.writeFileSync(path.join(repo, 'file.txt'), 'clean line\n');
+  git(['add', 'file.txt']);
+  git(['commit', '-m', 'base commit']);
+  const baseSha = git(['rev-parse', 'HEAD']).trim();
+
+  // Clean commit passes git diff --check <base>...HEAD.
+  git(['checkout', '-b', 'feature']);
+  fs.writeFileSync(path.join(repo, 'file.txt'), 'clean line\nsecond clean line\n');
+  git(['add', 'file.txt']);
+  git(['commit', '-m', 'clean feature commit']);
+  const cleanRun = spawnSync('git', ['diff', '--check', `${baseSha}...HEAD`], { cwd: repo, encoding: 'utf8' });
+  assert.equal(cleanRun.status, 0);
+
+  // Committed trailing whitespace fails git diff --check <base>...HEAD.
+  fs.writeFileSync(path.join(repo, 'file.txt'), 'clean line\ntrailing space   \n');
+  git(['add', 'file.txt']);
+  git(['commit', '-m', 'trailing whitespace commit']);
+  const wsRun = spawnSync('git', ['diff', '--check', `${baseSha}...HEAD`], { cwd: repo, encoding: 'utf8' });
+  assert.notEqual(wsRun.status, 0);
+  assert.match(wsRun.stdout + wsRun.stderr, /trailing whitespace/i);
+
+  // Committed conflict markers also fail git diff --check <base>...HEAD.
+  fs.writeFileSync(path.join(repo, 'file.txt'), '<<<<<<< HEAD\na\n=======\nb\n>>>>>>> branch\n');
+  git(['add', 'file.txt']);
+  git(['commit', '-m', 'conflict marker commit']);
+  const conflictRun = spawnSync('git', ['diff', '--check', `${baseSha}...HEAD`], { cwd: repo, encoding: 'utf8' });
+  assert.notEqual(conflictRun.status, 0);
+  assert.match(conflictRun.stdout + conflictRun.stderr, /conflict marker/i);
+});
+
+test('real portfolio repository passes runSiteVerification cleanly', () => {
+  const res = runSiteVerification({ repoRoot: REAL_REPO_ROOT });
+  assert.equal(res.ok, true, `Unexpected failures: ${res.failures.join('; ')}`);
+});
