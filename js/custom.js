@@ -587,20 +587,20 @@
 
       const ARCH_SPECS = {
         web: {
-          title: 'Next.js 16 + React 19 (Vercel)',
-          desc: 'App Router frontend styled with Tailwind CSS v4, offline service-worker chapter caching, Bookcloth/Folio/Classic reader editions, and shared TypeScript domain contracts across workspaces.',
+          title: 'Next.js 16 + React 19 (Cloudflare Workers)',
+          desc: 'App Router frontend deployed via @opennextjs/cloudflare with Tailwind CSS v4, offline service-worker chapter caching, IndexedDB draft recovery, Bookcloth/Folio/Classic designs, and shared TypeScript domain contracts.',
         },
         api: {
           title: 'NestJS 12 REST API (Render)',
-          desc: 'Modular TypeScript monolith spanning 25+ domain modules with Argon2id password hashing, HttpOnly JWT cookie sessions, CSRF origin and X-Requested-With verification, server-side HTML sanitization, and route throttling.',
+          desc: 'Modular TypeScript monolith spanning 28 domain modules with Argon2id hashing, HttpOnly JWT sessions (optional Clerk & Cloudflare Turnstile), CSRF verification, server-side HTML sanitization, Web Push, and throttling.',
         },
         db: {
           title: 'PostgreSQL 18 + Prisma 7 (Neon)',
           desc: 'Relational persistence connected via Prisma 7 (@prisma/adapter-pg) enforcing 3-tier server-side spoiler gates, versioned chapters, reading progress, bookmarks, and 3-level threaded comments.',
         },
         lore: {
-          title: 'Tiptap Studio + @xyflow/react Universe',
-          desc: 'Author Studio supporting Tiptap rich-text drafting, autosave, scheduled publishing, DOCX/PDF manuscript import, Web Speech API narration, and interactive @xyflow/react lore connection maps.',
+          title: 'Tiptap 3 Studio + @xyflow/react Universe',
+          desc: 'Author Studio supporting Tiptap 3 drafting, IndexedDB offline draft recovery, scheduled publishing, DOCX/PDF/EPUB/HTML/archive import, streaming multi-format export pipeline, TTS, and @xyflow/react lore maps.',
         },
       };
 

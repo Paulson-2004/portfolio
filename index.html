@@ -52,7 +52,7 @@
       }, 1500);
     }());
   </script>
-  <link href="css/style.css?v=20261202-3" rel="stylesheet">
+  <link href="css/style.css?v=20261207-1" rel="stylesheet">
   <title>Paulson J | Java Full Stack Developer &amp; Software Developer</title>
   <script type="application/ld+json">
   {
@@ -345,12 +345,13 @@
             <div class="project-body">
               <p class="project-meta"><span class="project-index">01</span><span class="project-type">Full-Stack Platform · PWA</span></p>
               <h3>ChapterWhen</h3>
-              <p class="project-desc">Built and deployed a serialized web-novel reading and publishing platform using Next.js 16, NestJS 12, PostgreSQL, and Prisma 7. Delivers an offline-capable PWA reader with five themes, Tiptap Author Studio, DOCX/PDF manuscript import, and spoiler-guarded lore graphs.</p>
+              <p class="project-desc">Built and deployed a serialized web-novel reading and publishing platform using Next.js 16 on Cloudflare Workers, NestJS 12, PostgreSQL 18, and Prisma 7. Delivers an offline-capable PWA reader with five themes, Tiptap 3 Author Studio, DOCX/PDF/EPUB/HTML manuscript import, and spoiler-guarded lore graphs.</p>
               <div class="project-stack">
                 <span class="project-stack-label">Stack</span>
                 <ul>
                   <li>Next.js 16</li>
                   <li>TypeScript</li>
+                  <li>Cloudflare Workers</li>
                   <li>NestJS 12</li>
                   <li>PostgreSQL</li>
                   <li>Prisma 7</li>
@@ -932,6 +933,10 @@
         </header>
         <ul class="updates-list reveal" id="updates-list">
           <li class="update-item">
+            <time class="update-date" datetime="2026-12">Dec 2026</time>
+            <p class="update-desc">Updated ChapterWhen architecture details (Cloudflare Workers frontend, 28-module NestJS API, EPUB/HTML/archive import parity) and synchronized résumé.</p>
+          </li>
+          <li class="update-item">
             <time class="update-date" datetime="2026-11">Nov 2026</time>
             <p class="update-desc">Added ChapterWhen — Web Novels &amp; Light Novels as the featured full-stack platform project.</p>
           </li>
@@ -942,10 +947,6 @@
           <li class="update-item">
             <time class="update-date" datetime="2026-10">Oct 2026</time>
             <p class="update-desc">Added paulsonj.me as the portfolio's custom domain while keeping the original URL accessible.</p>
-          </li>
-          <li class="update-item">
-            <time class="update-date" datetime="2026-10">Oct 2026</time>
-            <p class="update-desc">Added Java Full Stack certification and updated résumé.</p>
           </li>
         </ul>
       </div>
@@ -1110,10 +1111,10 @@
               <strong>Tiptap + @xyflow/react</strong>
             </button>
           </div>
-          <div class="arch-flow-arrow" aria-hidden="true">Browser / PWA -&gt; Next.js 16 (Vercel) -&gt; NestJS 12 API (Render) -&gt; PostgreSQL 18 (Neon)</div>
+          <div class="arch-flow-arrow" aria-hidden="true">Browser / PWA -&gt; Next.js 16 (Cloudflare Workers) -&gt; NestJS 12 API (Render) -&gt; PostgreSQL 18 (Neon)</div>
           <div class="arch-spec-box" aria-live="polite">
-            <h3 id="cw-arch-title">Next.js 16 + React 19 (Vercel)</h3>
-            <p id="cw-arch-desc">App Router frontend styled with Tailwind CSS v4, offline service-worker chapter caching, Bookcloth/Folio/Classic reader editions, and shared TypeScript domain contracts across workspaces.</p>
+            <h3 id="cw-arch-title">Next.js 16 + React 19 (Cloudflare Workers)</h3>
+            <p id="cw-arch-desc">App Router frontend deployed via @opennextjs/cloudflare with Tailwind CSS v4, offline service-worker chapter caching, IndexedDB draft recovery, Bookcloth/Folio/Classic designs, and shared TypeScript domain contracts.</p>
           </div>
         </div>
       </div>
@@ -1139,16 +1140,16 @@
           <div>
             <h3>Architecture &amp; Security</h3>
             <ul>
-              <li>Next.js 16 (App Router, React 19, Tailwind CSS v4) web app deployed on Vercel alongside a NestJS 12 REST API (25+ domain modules) on Render.</li>
-              <li>PostgreSQL 18 on Neon accessed through Prisma 7 (<code>@prisma/adapter-pg</code>) with shared TypeScript types and validation schemas.</li>
-              <li>Argon2id password hashing, HttpOnly JWT cookie sessions, CSRF origin/header verification (<code>X-Requested-With</code>), server-side HTML prose sanitization, and route throttling.</li>
+              <li>Next.js 16 (App Router, React 19, Tailwind CSS v4) web app deployed on Cloudflare Workers (<code>@opennextjs/cloudflare</code>, Vercel fallback) alongside a NestJS 12 REST API (28 domain modules) on Render.</li>
+              <li>PostgreSQL 18 on Neon accessed through Prisma 7 (<code>@prisma/adapter-pg</code>) with shared TypeScript contracts, validation schemas, and byte-level cover image validation.</li>
+              <li>Argon2id password hashing, HttpOnly JWT cookie sessions (with optional Clerk &amp; Cloudflare Turnstile), CSRF origin/header verification (<code>X-Requested-With</code>), server-side HTML sanitization, and route throttling.</li>
             </ul>
           </div>
           <div>
             <h3>Implemented Product Capabilities</h3>
             <ul>
-              <li>Reader studio with Bookcloth, Folio, and Classic designs, five reading themes, Web Speech TTS, highlights, bookmarks, 3-level threaded comments, and offline PWA chapter sync.</li>
-              <li>Author Studio featuring Tiptap rich-text drafting, autosave, scheduled publishing, DOCX/PDF manuscript import into editable drafts, and privacy-safe readership analytics.</li>
+              <li>Reader studio with Bookcloth, Folio, and Classic designs, five reading themes, Web Speech TTS, Custom Highlight API highlights, bookmarks, 3-level threaded comments, Web Push, and offline PWA chapter sync.</li>
+              <li>Author Studio featuring Tiptap 3 rich-text drafting, IndexedDB offline draft recovery, scheduled publishing, DOCX/PDF/EPUB/HTML/archive manuscript import, a streaming multi-format export pipeline, and analytics.</li>
               <li>Novel Universe encyclopedia, timeline, and interactive <code>@xyflow/react</code> lore connection map protected by server-enforced three-tier spoiler redaction.</li>
             </ul>
           </div>
@@ -1158,10 +1159,11 @@
           <span>React 19</span>
           <span>TypeScript</span>
           <span>Tailwind CSS v4</span>
+          <span>Cloudflare Workers</span>
           <span>NestJS 12</span>
           <span>PostgreSQL 18</span>
           <span>Prisma 7</span>
-          <span>Tiptap</span>
+          <span>Tiptap 3</span>
           <span>@xyflow/react</span>
           <span>PWA</span>
         </div>
@@ -1485,25 +1487,25 @@
         <h2 id="resume-title">Paulson J — Résumé</h2>
         <p>Preview my résumé below or download the PDF directly.</p>
         <div class="modal-actions resume-actions">
-          <a class="button button-primary" href="docs/Paulson_J_Resume.pdf?v=20261125-f706ee" download="Paulson_J_Resume.pdf">
+          <a class="button button-primary" href="docs/Paulson_J_Resume.pdf?v=20261207-ef5ecc" download="Paulson_J_Resume.pdf">
             <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>
             Download Résumé
           </a>
-          <a class="button button-secondary" href="docs/Paulson_J_Resume.pdf?v=20261125-f706ee" target="_blank" rel="noopener noreferrer">
+          <a class="button button-secondary" href="docs/Paulson_J_Resume.pdf?v=20261207-ef5ecc" target="_blank" rel="noopener noreferrer">
             <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg>
             Open in New Tab
           </a>
         </div>
         <div class="resume-embed-container">
           <picture>
-            <source data-srcset="img/resume-preview.webp?v=20261125-f706ee" type="image/webp">
-            <img class="media-light-surface" id="resume-preview-img" data-src="img/resume-preview.jpg?v=20261125-f706ee" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" alt="Paulson J Resume Preview" width="1440" height="2036" decoding="async">
+            <source data-srcset="img/resume-preview.webp?v=20261207-ef5ecc" type="image/webp">
+            <img class="media-light-surface" id="resume-preview-img" data-src="img/resume-preview.jpg?v=20261207-ef5ecc" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" alt="Paulson J Resume Preview" width="1440" height="2036" decoding="async">
           </picture>
         </div>
       </div>
     </div>
   </dialog>
 
-  <script src="js/custom.js?v=20261202-3" defer></script>
+  <script src="js/custom.js?v=20261207-1" defer></script>
 </body>
 </html>
