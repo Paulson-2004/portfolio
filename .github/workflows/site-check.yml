@@ -31,8 +31,11 @@ jobs:
       - name: Run static site integrity checks
         run: npm run verify:site
 
-      - name: Install resume-sync dependencies
-        run: npm ci --prefix scripts/resume-sync
+      - name: Install Poppler PDF renderer and resume-sync dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends poppler-utils
+          npm ci --prefix scripts/resume-sync
 
       - name: Run resume-sync unit and integration tests
         run: npm --prefix scripts/resume-sync test

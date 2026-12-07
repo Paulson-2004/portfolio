@@ -63,6 +63,18 @@ function extractThemeInlineScript(html, relPath) {
   return themeMatches[0][1];
 }
 
+function parseCspDirectives(cspHeader) {
+  const directives = new Map();
+  for (const rawPart of cspHeader.split(';')) {
+    const part = rawPart.trim();
+    if (!part) continue;
+    const tokens = part.split(/\s+/);
+    const name = tokens[0].toLowerCase();
+    directives.set(name, tokens.slice(1));
+  }
+  return directives;
+}
+
 function checkCspAndHeaders() {
   const headersText = readUtf8('_headers');
   const indexHtml = readUtf8('index.html');
@@ -75,19 +87,29 @@ function checkCspAndHeaders() {
     return;
   }
   const rootCsp = cspLineMatch[1].trim();
-  const cspHashes = [...rootCsp.matchAll(/'sha256-([^']+)'/g)].map((m) => m[1]);
+  const directives = parseCspDirectives(rootCsp);
+  const scriptSrc = directives.get('script-src') || [];
+  const cspHashes = scriptSrc
+    .map((tok) => tok.match(/^'sha256-([^']+)'$/)?.[1])
+    .filter(Boolean);
   if (!cspHashes.length) {
-    fail('CSP header', '_headers root CSP does not declare a sha256 inline-script hash.');
+    fail('CSP header', '_headers root CSP script-src does not declare a sha256 inline-script hash.');
     return;
   }
 
-  for (const requiredDirective of ["default-src 'none'", "connect-src 'self'", "object-src 'none'", "frame-ancestors 'none'"]) {
-    if (!rootCsp.includes(requiredDirective)) {
-      fail('CSP hardening', `_headers root CSP is missing "${requiredDirective}".`);
+  for (const [dirName, expectedToken] of [
+    ['default-src', "'none'"],
+    ['connect-src', "'self'"],
+    ['object-src', "'none'"],
+    ['frame-ancestors', "'none'"],
+  ]) {
+    const tokens = directives.get(dirName) || [];
+    if (tokens.length !== 1 || tokens[0] !== expectedToken) {
+      fail('CSP hardening', `_headers root CSP "${dirName}" must be strictly "${expectedToken}" (got "${tokens.join(' ')}").`);
     }
   }
-  if (!rootCsp.includes('https://static.cloudflareinsights.com')) {
-    fail('Cloudflare Analytics CSP', '_headers script-src must allow https://static.cloudflareinsights.com.');
+  if (!scriptSrc.includes('https://static.cloudflareinsights.com')) {
+    fail('Cloudflare Analytics CSP', '_headers script-src must include exact origin token https://static.cloudflareinsights.com.');
   }
   if (!headersText.includes('/docs/Paulson_J_Resume.pdf') || !headersText.includes("object-src 'self'")) {
     fail('PDF CSP override', '_headers is missing /docs/Paulson_J_Resume.pdf object-src override.');
