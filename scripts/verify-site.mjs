@@ -108,8 +108,16 @@ function checkCspAndHeaders() {
       fail('CSP hardening', `_headers root CSP "${dirName}" must be strictly "${expectedToken}" (got "${tokens.join(' ')}").`);
     }
   }
-  if (!scriptSrc.includes('https://static.cloudflareinsights.com')) {
-    fail('Cloudflare Analytics CSP', '_headers script-src must include exact origin token https://static.cloudflareinsights.com.');
+  const hasAnalyticsOrigin = scriptSrc.some((tok) => {
+    try {
+      const parsed = new URL(tok);
+      return parsed.protocol === 'https:' && parsed.hostname === 'static.cloudflareinsights.com' && parsed.port === '' && tok === parsed.origin;
+    } catch {
+      return false;
+    }
+  });
+  if (!hasAnalyticsOrigin) {
+    fail('Cloudflare Analytics CSP', '_headers script-src must include exact origin https://static.cloudflareinsights.com.');
   }
   if (!headersText.includes('/docs/Paulson_J_Resume.pdf') || !headersText.includes("object-src 'self'")) {
     fail('PDF CSP override', '_headers is missing /docs/Paulson_J_Resume.pdf object-src override.');
