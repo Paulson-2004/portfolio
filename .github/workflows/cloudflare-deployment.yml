@@ -22,7 +22,7 @@ jobs:
             const owner = context.repo.owner;
             const repo = context.repo.repo;
             const sha = context.sha;
-            const environmentUrl = 'https://portfolio.jpaulson2004.workers.dev/';
+            const environmentUrl = 'https://paulsonj.me/';
             const expectedCheckName = 'Workers Builds: portfolio';
 
             let deploymentId = null;
