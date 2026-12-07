@@ -1,0 +1,44 @@
+name: Site Integrity Checks
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Static Integrity & Resume-Sync Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: 'scripts/resume-sync/package-lock.json'
+
+      - name: Run static site integrity checks
+        run: npm run verify:site
+
+      - name: Install resume-sync dependencies
+        run: npm ci --prefix scripts/resume-sync
+
+      - name: Run resume-sync unit and integration tests
+        run: npm --prefix scripts/resume-sync test
+
+      - name: Verify resume asset consistency
+        run: npm --prefix scripts/resume-sync run verify
+
+      - name: Check Git whitespace and conflict markers
+        run: git diff --check

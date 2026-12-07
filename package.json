@@ -1,0 +1,15 @@
+{
+  "name": "paulsonj-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-build static developer portfolio for Paulson J with automated static integrity and resume-sync checks.",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "verify:site": "node scripts/verify-site.mjs",
+    "test:resume-sync": "npm --prefix scripts/resume-sync test",
+    "verify:resume-sync": "npm --prefix scripts/resume-sync run verify"
+  }
+}

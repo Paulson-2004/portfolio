@@ -726,6 +726,7 @@
     const lightboxPrev = document.getElementById('cert-lb-prev');
     const lightboxNext = document.getElementById('cert-lb-next');
     const lightboxVerify = document.getElementById('cert-lb-verify');
+    const lightboxStatus = document.getElementById('cert-lb-status');
 
     let activeCertButtons = [];
     let activeCertIndex = 0;
@@ -768,6 +769,9 @@
           lightboxVerify.hidden = true;
           lightboxVerify.removeAttribute('href');
         }
+      }
+      if (lightboxStatus) {
+        lightboxStatus.hidden = Boolean(verifyUrl);
       }
     };
 

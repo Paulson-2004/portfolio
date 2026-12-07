@@ -4,7 +4,7 @@ A fast, responsive developer portfolio for **Paulson J**, a Java Full Stack Deve
 
 ## Features
 
-- Editorial paper-and-ink visual design with Fraunces, Inter, and monospace typography
+- Editorial dark-first visual design (with Light, Dark, and System theme modes) using self-hosted Fraunces, Inter, and monospace typography
 - Zero-framework static architecture using native HTML `<dialog>`, CSS Grid, inline SVG icons, and progressive-enhancement JavaScript
 - Accessible sticky navigation with scroll-progress hairline, smooth scrolling, mobile drawer, visible `:focus-visible` states, and `prefers-reduced-motion` support
 - Featured project showcase (**ChapterWhen**) with architecture case-study modal, progressive disclosure across 6 projects, and WebP-optimized visuals
@@ -34,15 +34,37 @@ python -m http.server 8000
 
 Open the URL shown by the server, such as `http://localhost:3000` or `http://localhost:8000`.
 
+## Verification
+
+No build step or frontend runtime installation is required. To run the zero-dependency static integrity checks locally (Node.js 24+):
+
+```powershell
+npm run verify:site
+```
+
+To run the resume-sync verification suite:
+
+```powershell
+npm --prefix scripts/resume-sync test
+npm --prefix scripts/resume-sync run verify
+```
+
 ## Project structure
 
 ```text
 .
 ├── index.html                 # Content, SEO metadata, structured data, and native dialogs
+├── 404.html                   # Branded edge 404 recovery page
+├── _headers                   # Cloudflare security headers, strict CSP, and cache rules
+├── wrangler.jsonc             # Cloudflare Workers Static Assets configuration
 ├── css/style.css              # Responsive design system, layout, and motion tokens
 ├── js/custom.js               # Navigation, scroll progress, reveals, dialogs, and toast
+├── fonts/                     # Self-hosted variable WOFF2 fonts (Inter & Fraunces)
 ├── img/                       # Optimized portrait, résumé preview, certificates, and project visuals
-├── docs/                      # Authoritative PDF résumé and planning documentation
+├── docs/                      # Authoritative PDF résumé
+├── scripts/
+│   ├── verify-site.mjs        # Zero-dependency static integrity & CSP hash validator
+│   └── resume-sync/           # Automated Reactive Resume synchronization & tests
 ├── robots.txt                 # Search-engine crawl rules
 └── sitemap.xml                # Canonical page sitemap
 ```
