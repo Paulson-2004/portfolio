@@ -640,13 +640,35 @@ export async function renderAndValidatePreview(pdfBuffer, tempDir, options = {})
   };
 }
 
+export function formatUtcResumeDate(updatedAtIso) {
+  if (typeof updatedAtIso !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T|$)/.test(updatedAtIso.trim())) {
+    throw new SyncError('INVALID_RESPONSE', 'Missing or invalid source updatedAt timestamp.');
+  }
+  const normalized = normalizeIsoTimestamp(updatedAtIso.trim());
+  if (!normalized) {
+    throw new SyncError('INVALID_RESPONSE', 'Missing or invalid source updatedAt timestamp.');
+  }
+  const dateObj = new Date(normalized);
+  const isoDate = normalized.slice(0, 10);
+  const displayDate = new Intl.DateTimeFormat('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(dateObj);
+  return { isoDate, displayDate };
+}
+
 export function buildShortRevisionTag(updatedAtIso, pdfSha256) {
   const datePart = String(updatedAtIso).slice(0, 10).replace(/-/g, '');
   const hashPart = String(pdfSha256).slice(0, 6);
   return `${datePart}-${hashPart}`;
 }
 
-export function updateIndexHtmlResumeRefs(indexHtmlContent, { shortVersion, width, height }) {
+export function updateIndexHtmlResumeRefs(
+  indexHtmlContent,
+  { shortVersion, width, height, updatedAtIso = null, requireFreshness = false },
+) {
   if (typeof indexHtmlContent !== 'string' || !indexHtmlContent.includes('id="resumeModal"')) {
     throw new SyncError('INTEGRATION_ERROR', 'index.html is missing #resumeModal section.');
   }
@@ -655,6 +677,7 @@ export function updateIndexHtmlResumeRefs(indexHtmlContent, { shortVersion, widt
   let pdfHrefMatches = 0;
   let webpMatches = 0;
   let jpgMatches = 0;
+  let freshnessMatches = 0;
 
   nextHtml = nextHtml.replace(
     /<a\b([^>]*?)href="docs\/Paulson_J_Resume\.pdf(?:\?v=[^"]+)?"([^>]*?)>/g,
@@ -687,6 +710,26 @@ export function updateIndexHtmlResumeRefs(indexHtmlContent, { shortVersion, widt
       return `<img${attrs}>`;
     },
   );
+
+  const freshnessIdCount = [...nextHtml.matchAll(/(?<![a-zA-Z0-9_-])id="resume-sync-date"/g)].length;
+  if (freshnessIdCount > 1) {
+    throw new SyncError('INTEGRATION_ERROR', `Expected at most 1 #resume-sync-date element, found ${freshnessIdCount}.`);
+  }
+  if (freshnessIdCount === 1) {
+    const { isoDate, displayDate } = formatUtcResumeDate(updatedAtIso);
+    nextHtml = nextHtml.replace(
+      /<time\b[^>]*\bid="resume-sync-date"[^>]*>[\s\S]*?<\/time>/,
+      () => {
+        freshnessMatches += 1;
+        return `<time id="resume-sync-date" datetime="${isoDate}">${displayDate}</time>`;
+      },
+    );
+    if (freshnessMatches !== 1) {
+      throw new SyncError('INTEGRATION_ERROR', 'Malformed #resume-sync-date <time> element in index.html.');
+    }
+  } else if (requireFreshness) {
+    throw new SyncError('INTEGRATION_ERROR', 'index.html is missing #resume-sync-date <time> element.');
+  }
 
   if (pdfHrefMatches !== 2 || webpMatches !== 1 || jpgMatches !== 1) {
     throw new SyncError(
@@ -747,6 +790,36 @@ export function verifyPortfolioAssetConsistency(repoRoot) {
     return {
       valid: false,
       reason: `index.html #resumeModal references do not match manifest version "${expectedVer}".`,
+      manifest,
+    };
+  }
+
+  let formattedDate;
+  try {
+    formattedDate = formatUtcResumeDate(manifest.source?.updatedAt);
+  } catch (err) {
+    return {
+      valid: false,
+      reason: `Manifest source.updatedAt is missing or invalid: ${err.message}`,
+      manifest,
+    };
+  }
+  const timeMatches = [...indexHtml.matchAll(/<time\b[^>]*\bid="resume-sync-date"[^>]*datetime="([^"]*)"[^>]*>([\s\S]*?)<\/time>/g)];
+  const rawFreshnessIds = [...indexHtml.matchAll(/(?<![a-zA-Z0-9_-])id="resume-sync-date"/g)];
+  if (rawFreshnessIds.length !== 1 || timeMatches.length !== 1) {
+    return {
+      valid: false,
+      reason: `index.html must contain exactly 1 valid #resume-sync-date <time> element (found ${rawFreshnessIds.length}).`,
+      manifest,
+    };
+  }
+  if (
+    timeMatches[0][1] !== formattedDate.isoDate ||
+    timeMatches[0][2].trim() !== formattedDate.displayDate
+  ) {
+    return {
+      valid: false,
+      reason: `index.html #resume-sync-date (${timeMatches[0][1]} / "${timeMatches[0][2].trim()}") does not match manifest source.updatedAt (${formattedDate.isoDate} / "${formattedDate.displayDate}").`,
       manifest,
     };
   }
@@ -962,6 +1035,7 @@ export async function runSyncPipeline(options = {}) {
       shortVersion,
       width: previewResult.webpInfo.width,
       height: previewResult.webpInfo.height,
+      updatedAtIso: sourceMeta.updatedAt,
     });
 
     const nowIso = nowFn().toISOString();

@@ -13,6 +13,7 @@ import {
   extractRootCspFromHeaders,
   runSiteVerification,
   stripCssComments,
+  validateProjectMatrixConsistency,
   validateSitemapXml,
 } from '../verify-site.mjs';
 
@@ -61,7 +62,10 @@ function buildMinimalValidSite(tempRoot, { useDoubleQuotedGallery = false } = {}
   fs.writeFileSync(path.join(tempRoot, 'scripts', 'helper.mjs'), 'export const x = 1;\n');
   fs.writeFileSync(
     path.join(tempRoot, '.github', 'resume-sync', 'manifest.json'),
-    JSON.stringify({ sync: { shortVersion: '20261207-abc123' } }),
+    JSON.stringify({
+      source: { updatedAt: '2026-12-07T13:30:00.000Z' },
+      sync: { shortVersion: '20261207-abc123' },
+    }),
   );
   fs.writeFileSync(
     path.join(tempRoot, 'sitemap.xml'),
@@ -100,6 +104,7 @@ function buildMinimalValidSite(tempRoot, { useDoubleQuotedGallery = false } = {}
     `<figure class="dialog-gallery" ${galleryAttr}></figure>`,
     '<a id="cert-lb-verify" hidden>Verify</a>',
     '<div id="resumeModal">',
+    '  <p>Resume updated: <time id="resume-sync-date" datetime="2026-12-07">December 7, 2026</time></p>',
     '  <a href="docs/Paulson_J_Resume.pdf?v=20261207-abc123">Download</a>',
     '  <a href="docs/Paulson_J_Resume.pdf?v=20261207-abc123">Open</a>',
     '  <source data-srcset="img/resume-preview.webp?v=20261207-abc123">',
@@ -248,14 +253,14 @@ test('runSiteVerification integration checks reordered _headers, double-quoted g
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
   buildMinimalValidSite(tmp, { useDoubleQuotedGallery: true });
-  const okRes = runSiteVerification({ repoRoot: tmp, strictEol: true, platform: 'linux', minGalleries: 1 });
+  const okRes = runSiteVerification({ repoRoot: tmp, strictEol: true, platform: 'linux', minGalleries: 1, expectedProjects: 0 });
   assert.equal(okRes.ok, true, `Unexpected failures: ${okRes.failures.join('; ')}`);
 
   // Inject invalid gallery JSON and verify failure.
   const idxPath = path.join(tmp, 'index.html');
   const origHtml = fs.readFileSync(idxPath, 'utf8');
   fs.writeFileSync(idxPath, origHtml.replace('[{&quot;src&quot;:&quot;img/shot.webp&quot;}]', '{bad-json'));
-  const badGalleryRes = runSiteVerification({ repoRoot: tmp, strictEol: true, platform: 'linux', minGalleries: 1 });
+  const badGalleryRes = runSiteVerification({ repoRoot: tmp, strictEol: true, platform: 'linux', minGalleries: 1, expectedProjects: 0 });
   assert.equal(badGalleryRes.ok, false);
   assert.ok(badGalleryRes.failures.some((f) => f.includes('Gallery JSON')));
 
@@ -265,12 +270,30 @@ test('runSiteVerification integration checks reordered _headers, double-quoted g
   const secondHalf = String.fromCharCode(53, 56, 52, 55, 57);
   const jsPath = path.join(tmp, 'js', 'custom.js');
   fs.writeFileSync(jsPath, `const phone = "${firstHalf}-${secondHalf}";\n`);
-  const privacyRes = runSiteVerification({ repoRoot: tmp, strictEol: true, platform: 'linux', minGalleries: 1 });
+  const privacyRes = runSiteVerification({ repoRoot: tmp, strictEol: true, platform: 'linux', minGalleries: 1, expectedProjects: 0 });
   assert.equal(privacyRes.ok, false);
   const privacyFail = privacyRes.failures.find((f) => f.includes('Privacy invariant failed'));
   assert.ok(privacyFail, 'Expected Privacy invariant failed message');
   assert.equal(privacyFail.includes(firstHalf), false, 'Failure message must never echo phone digits');
   assert.equal(privacyFail.includes(secondHalf), false, 'Failure message must never echo phone digits');
+
+  // Verify resume freshness mismatches and duplicate #resume-sync-date fail cleanly.
+  fs.writeFileSync(jsPath, 'console.log("ok");\n');
+  fs.writeFileSync(idxPath, origHtml.replace('December 7, 2026', 'December 1, 2026'));
+  const staleDateRes = runSiteVerification({ repoRoot: tmp, strictEol: true, platform: 'linux', minGalleries: 1, expectedProjects: 0 });
+  assert.equal(staleDateRes.ok, false);
+  assert.ok(staleDateRes.failures.some((f) => f.includes('Resume freshness mismatch')));
+
+  fs.writeFileSync(
+    idxPath,
+    origHtml.replace(
+      '<time id="resume-sync-date" datetime="2026-12-07">December 7, 2026</time>',
+      '<time id="resume-sync-date" datetime="2026-12-07">December 7, 2026</time><time id="resume-sync-date" datetime="2026-12-07">December 7, 2026</time>',
+    ),
+  );
+  const dupDateRes = runSiteVerification({ repoRoot: tmp, strictEol: true, platform: 'linux', minGalleries: 1, expectedProjects: 0 });
+  assert.equal(dupDateRes.ok, false);
+  assert.ok(dupDateRes.failures.some((f) => f.includes('Resume freshness markup')));
 });
 
 test('git diff --check catches committed trailing whitespace and conflict markers in PR range', (t) => {
@@ -310,6 +333,56 @@ test('git diff --check catches committed trailing whitespace and conflict marker
   const conflictRun = spawnSync('git', ['diff', '--check', `${baseSha}...HEAD`], { cwd: repo, encoding: 'utf8' });
   assert.notEqual(conflictRun.status, 0);
   assert.match(conflictRun.stdout + conflictRun.stderr, /conflict marker/i);
+});
+
+test('validateProjectMatrixConsistency enforces parity and rejects mismatches, orphans, order drift, and missing dialogs', () => {
+  const validHtml = [
+    '<div id="project-grid">',
+    '  <article class="project-card" data-project-id="alpha" data-category="fullstack backend" data-skills="react nodejs">',
+    '    <button data-dialog-open="modal-alpha">Case study</button>',
+    '  </article>',
+    '  <article class="project-card" data-project-id="beta" data-category="backend" data-skills="python sqlserver">',
+    '    <button data-dialog-open="modal-beta">Case study</button>',
+    '  </article>',
+    '</div>',
+    '<div id="project-matrix-wrap"><table><tbody>',
+    '  <tr data-project-id="alpha" data-category="backend fullstack" data-skills="nodejs react"><td><button data-dialog-open="modal-alpha">Case study</button></td></tr>',
+    '  <tr data-project-id="beta" data-category="backend" data-skills="sqlserver python"><td><button data-dialog-open="modal-beta">Case study</button></td></tr>',
+    '</tbody></table></div>',
+    '<dialog id="modal-alpha"></dialog><dialog id="modal-beta"></dialog>',
+  ].join('\n');
+
+  const okRep = makeReporter();
+  validateProjectMatrixConsistency(validHtml, okRep, { expectedProjects: 2 });
+  assert.equal(okRep.failures.length, 0);
+
+  const missingRowRep = makeReporter();
+  validateProjectMatrixConsistency(validHtml.replace(/<tr data-project-id="beta"[\s\S]*?<\/tr>/, ''), missingRowRep, { expectedProjects: 2 });
+  assert.ok(missingRowRep.failures.some((f) => f.includes('Project matrix')));
+
+  const orphanRowRep = makeReporter();
+  validateProjectMatrixConsistency(
+    validHtml.replace('</tbody>', '  <tr data-project-id="gamma" data-category="ai" data-skills="python"><td><button data-dialog-open="modal-alpha"></button></td></tr></tbody>'),
+    orphanRowRep,
+    { expectedProjects: 2 },
+  );
+  assert.ok(orphanRowRep.failures.some((f) => f.includes('Orphaned Matrix row "gamma"')));
+
+  const orderRep = makeReporter();
+  validateProjectMatrixConsistency(
+    validHtml.replace('data-project-id="alpha"', 'data-project-id="temp"').replace('data-project-id="beta"', 'data-project-id="alpha"').replace('data-project-id="temp"', 'data-project-id="beta"'),
+    orderRep,
+    { expectedProjects: 2 },
+  );
+  assert.ok(orderRep.failures.some((f) => f.includes('order mismatch')));
+
+  const skillRep = makeReporter();
+  validateProjectMatrixConsistency(validHtml.replace('data-skills="nodejs react"', 'data-skills="nodejs"'), skillRep, { expectedProjects: 2 });
+  assert.ok(skillRep.failures.some((f) => f.includes('Skill mismatch')));
+
+  const dialogRep = makeReporter();
+  validateProjectMatrixConsistency(validHtml.replace('<dialog id="modal-beta"></dialog>', ''), dialogRep, { expectedProjects: 2 });
+  assert.ok(dialogRep.failures.some((f) => f.includes('missing dialog "#modal-beta"')));
 });
 
 test('real portfolio repository passes runSiteVerification cleanly', () => {

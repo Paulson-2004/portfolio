@@ -14,6 +14,7 @@ import {
   SyncError,
   assertSafeBaseUrl,
   assertSafeResumeId,
+  formatUtcResumeDate,
   runSyncPipeline,
   sanitizeText,
   sha256Buffer,
@@ -304,12 +305,92 @@ test('full end-to-end sync lifecycle: initial sync, no-op skip, AI/manual edit, 
   );
   assert.equal(state.requests.length - badAuthAttemptsBefore, 1);
 
-  // 8) Verify HTML reference updater preserves inline theme script and non-resume links cleanly
+  // 8) Verify HTML reference updater preserves inline theme script and updates #resume-sync-date in UTC
   const updatedHtml = fs.readFileSync(path.join(sandbox, 'index.html'), 'utf8');
   assert.equal(updatedHtml.includes(`docs/Paulson_J_Resume.pdf?v=${rapidSync.manifest.sync.shortVersion}`), true);
   assert.equal(updatedHtml.includes(`img/resume-preview.webp?v=${rapidSync.manifest.sync.shortVersion}`), true);
   assert.equal(updatedHtml.includes(`img/resume-preview.jpg?v=${rapidSync.manifest.sync.shortVersion}`), true);
   assert.equal(updatedHtml.includes('download="Paulson_J_Resume.pdf"'), true);
+  assert.equal(updatedHtml.includes('<time id="resume-sync-date" datetime="2026-11-25">November 25, 2026</time>'), true);
+
+  // 9) Unchanged PDF bytes with changed source metadata updates #resume-sync-date and skips on repeat
+  state.resume = buildSampleResumeData({ updatedAt: '2026-12-09T00:00:05.000Z', summary: 'UTC boundary edit' });
+  const boundarySync = await runSyncPipeline({
+    repoRoot: sandbox,
+    baseUrl,
+    apiKey: state.requireApiKey,
+    trigger: 'test-utc-boundary',
+  });
+  assert.equal(boundarySync.status, 'synchronized');
+  assert.equal(boundarySync.changed, true);
+  const boundaryHtml = fs.readFileSync(path.join(sandbox, 'index.html'), 'utf8');
+  assert.equal(boundaryHtml.includes('<time id="resume-sync-date" datetime="2026-12-09">December 9, 2026</time>'), true);
+  assert.equal(verifyPortfolioAssetConsistency(sandbox).valid, true);
+
+  const repeatBoundarySync = await runSyncPipeline({
+    repoRoot: sandbox,
+    baseUrl,
+    apiKey: state.requireApiKey,
+    trigger: 'test-utc-boundary-repeat',
+  });
+  assert.equal(repeatBoundarySync.status, 'up-to-date');
+  assert.equal(repeatBoundarySync.changed, false);
+
+  // 10) HTML freshness mismatch against manifest fails verifyPortfolioAssetConsistency
+  fs.writeFileSync(path.join(sandbox, 'index.html'), boundaryHtml.replace('December 9, 2026', 'December 1, 2026'));
+  const mismatchCheck = verifyPortfolioAssetConsistency(sandbox);
+  assert.equal(mismatchCheck.valid, false);
+  assert.match(mismatchCheck.reason, /#resume-sync-date/);
+});
+
+test('formatUtcResumeDate and updateIndexHtmlResumeRefs handle UTC boundaries, legacy markup, missing/invalid timestamps, and malformed freshness tags', () => {
+  assert.deepEqual(formatUtcResumeDate('2026-12-08T23:59:59.999Z'), {
+    isoDate: '2026-12-08',
+    displayDate: 'December 8, 2026',
+  });
+  assert.deepEqual(formatUtcResumeDate('2026-12-09T00:00:00.000Z'), {
+    isoDate: '2026-12-09',
+    displayDate: 'December 9, 2026',
+  });
+  assert.throws(() => formatUtcResumeDate(''), { category: 'INVALID_RESPONSE' });
+  assert.throws(() => formatUtcResumeDate('not-a-timestamp'), { category: 'INVALID_RESPONSE' });
+
+  const legacyHtml = [
+    '<div id="resumeModal">',
+    '  <a href="docs/Paulson_J_Resume.pdf?v=old" download>D</a>',
+    '  <a href="docs/Paulson_J_Resume.pdf?v=old">O</a>',
+    '  <source data-srcset="img/resume-preview.webp?v=old">',
+    '  <img id="resume-preview-img" data-src="img/resume-preview.jpg?v=old" width="100" height="100">',
+    '</div>',
+  ].join('\n');
+  const updatedLegacy = updateIndexHtmlResumeRefs(legacyHtml, { shortVersion: '20261209-abc123', width: 1440, height: 2036 });
+  assert.equal(updatedLegacy.includes('20261209-abc123'), true);
+  assert.throws(
+    () => updateIndexHtmlResumeRefs(legacyHtml, { shortVersion: '20261209-abc123', width: 1440, height: 2036, requireFreshness: true }),
+    { category: 'INTEGRATION_ERROR' },
+  );
+
+  const modernHtml = legacyHtml.replace(
+    '</div>',
+    '  <time id="resume-sync-date" datetime="2026-12-08">December 8, 2026</time>\n</div>',
+  );
+  assert.throws(
+    () => updateIndexHtmlResumeRefs(modernHtml, { shortVersion: '20261209-abc123', width: 1440, height: 2036, updatedAtIso: 'bad' }),
+    { category: 'INVALID_RESPONSE' },
+  );
+  const dupHtml = modernHtml.replace(
+    '</div>',
+    '  <time id="resume-sync-date" datetime="2026-12-08">December 8, 2026</time>\n</div>',
+  );
+  assert.throws(
+    () => updateIndexHtmlResumeRefs(dupHtml, { shortVersion: '20261209-abc123', width: 1440, height: 2036, updatedAtIso: '2026-12-09T00:00:00Z' }),
+    { category: 'INTEGRATION_ERROR' },
+  );
+  const malformedHtml = legacyHtml.replace('</div>', '  <span id="resume-sync-date">Dec 8</span>\n</div>');
+  assert.throws(
+    () => updateIndexHtmlResumeRefs(malformedHtml, { shortVersion: '20261209-abc123', width: 1440, height: 2036, updatedAtIso: '2026-12-09T00:00:00Z' }),
+    { category: 'INTEGRATION_ERROR' },
+  );
 });
 
 test('validateImageBuffer checks alpha rejection and updateIndexHtmlResumeRefs rejects malformed markup', async () => {

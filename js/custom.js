@@ -146,13 +146,22 @@
 
     let sectionOffsets = [];
     let viewportHeight = 0;
+    let viewportWidth = 0;
     let docHeight = 1;
     let maxScroll = 1;
     let markerOffset = 0;
+    let measureFrame = 0;
 
-    const measureLayout = () => {
-      viewportHeight = window.innerHeight;
-      docHeight = root.scrollHeight;
+    const measureLayout = (force = false) => {
+      const nextHeight = window.innerHeight;
+      const nextWidth = window.innerWidth;
+      const nextDocHeight = root.scrollHeight;
+      if (!force && nextWidth === viewportWidth && nextHeight === viewportHeight && nextDocHeight === docHeight) {
+        return;
+      }
+      viewportHeight = nextHeight;
+      viewportWidth = nextWidth;
+      docHeight = nextDocHeight;
       maxScroll = Math.max(1, docHeight - viewportHeight);
       markerOffset = viewportHeight * 0.38;
       sectionOffsets = sections.map((section) => ({
@@ -160,6 +169,24 @@
         top: section.offsetTop,
       }));
       positionNavIndicator();
+    };
+
+    const scheduleMeasureLayout = (force = false) => {
+      if (force) {
+        if (measureFrame) {
+          window.cancelAnimationFrame(measureFrame);
+          measureFrame = 0;
+        }
+        measureLayout(true);
+        return;
+      }
+      if (!measureFrame) {
+        measureFrame = window.requestAnimationFrame(() => {
+          measureFrame = 0;
+          measureLayout(false);
+          updateScrollState();
+        });
+      }
     };
 
     let scrollFrame = 0;
@@ -181,9 +208,9 @@
         }
       }
 
+      if (activeId) setActiveLink(activeId);
       if (header) header.classList.toggle('scrolled', scrollTop > 10);
       if (progressBar) progressBar.style.transform = `scaleX(${progress.toFixed(4)})`;
-      if (activeId) setActiveLink(activeId);
     };
 
     const scheduleScrollState = () => {
@@ -191,24 +218,20 @@
     };
 
     window.requestAnimationFrame(() => {
-      measureLayout();
+      measureLayout(true);
       updateScrollState();
     });
     window.addEventListener('load', () => {
-      window.requestAnimationFrame(() => {
-        measureLayout();
-        scheduleScrollState();
-      });
+      scheduleMeasureLayout(false);
     }, { once: true });
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
-        measureLayout();
-        scheduleScrollState();
+        scheduleMeasureLayout(false);
       });
     }
     document.querySelectorAll('.timeline-details').forEach((details) => {
       details.addEventListener('toggle', () => {
-        measureLayout();
+        scheduleMeasureLayout(true);
         scheduleScrollState();
       });
     });
@@ -216,8 +239,7 @@
     window.addEventListener(
       'resize',
       () => {
-        measureLayout();
-        scheduleScrollState();
+        scheduleMeasureLayout(false);
       },
       { passive: true }
     );
@@ -374,20 +396,133 @@
 
     const hydrateLazyMedia = (dialog) => {
       dialog.querySelectorAll('source[data-srcset]').forEach((srcEl) => {
+        if (dialog.id === 'resumeModal') return;
         if (!srcEl.getAttribute('srcset')) {
           srcEl.setAttribute('srcset', srcEl.dataset.srcset);
         }
       });
       dialog.querySelectorAll('img[data-src]').forEach((imgEl) => {
-        if (imgEl.dataset.loaded) return;
+        if (dialog.id === 'resumeModal' || imgEl.dataset.loaded) return;
         imgEl.src = imgEl.dataset.src;
         imgEl.dataset.loaded = 'true';
       });
     };
 
+    /* ---------- Résumé preview loading & error state machine ---------- */
+    const PLACEHOLDER_GIF = 'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=';
+    const RESUME_TIMEOUT_MS = 12000;
+    const resumeModal = document.getElementById('resumeModal');
+    const resumeStage = document.getElementById('resume-preview-stage');
+    const resumeImg = document.getElementById('resume-preview-img');
+    const resumeSource = resumeStage && resumeStage.querySelector('source[data-srcset]');
+    const resumeRetryBtn = document.getElementById('resume-retry-btn');
+    let resumeLoadAttempt = 0;
+    let resumeTimeoutId = 0;
+
+    const clearResumeTimeout = () => {
+      if (resumeTimeoutId) {
+        clearTimeout(resumeTimeoutId);
+        resumeTimeoutId = 0;
+      }
+    };
+
+    const setResumeState = (state) => {
+      if (!resumeStage) return;
+      resumeStage.dataset.resumeState = state;
+      resumeStage.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
+    };
+
+    const startResumePreviewLoad = ({ isRetry = false } = {}) => {
+      if (!resumeStage || !resumeImg) return;
+      const attemptId = ++resumeLoadAttempt;
+      clearResumeTimeout();
+
+      const targetSrc = resumeImg.dataset.src || '';
+      const targetSrcset = resumeSource ? resumeSource.dataset.srcset || '' : '';
+      const alreadyLoaded =
+        resumeImg.dataset.resumeHydrated === 'true' &&
+        resumeImg.complete &&
+        resumeImg.naturalWidth > 1;
+
+      if (!isRetry && alreadyLoaded) {
+        setResumeState('loaded');
+        return;
+      }
+
+      const previousFailed =
+        resumeStage.dataset.resumeState === 'error' ||
+        (resumeImg.dataset.resumeHydrated === 'true' && resumeImg.complete && resumeImg.naturalWidth <= 1);
+
+      setResumeState('loading');
+      if (isRetry && document.activeElement === resumeRetryBtn) {
+        resumeStage.focus({ preventScroll: true });
+      }
+      resumeTimeoutId = setTimeout(() => {
+        resumeTimeoutId = 0;
+        if (attemptId !== resumeLoadAttempt || resumeStage.dataset.resumeState !== 'loading') return;
+        setResumeState('error');
+      }, RESUME_TIMEOUT_MS);
+
+      const assignTargets = () => {
+        if (attemptId !== resumeLoadAttempt) return;
+        resumeImg.dataset.resumeHydrated = 'true';
+        if (resumeSource && targetSrcset && resumeSource.getAttribute('srcset') !== targetSrcset) {
+          resumeSource.setAttribute('srcset', targetSrcset);
+        }
+        if (targetSrc && resumeImg.getAttribute('src') !== targetSrc) {
+          resumeImg.src = targetSrc;
+        }
+        if (resumeImg.complete && resumeImg.naturalWidth > 1) {
+          clearResumeTimeout();
+          setResumeState('loaded');
+        }
+      };
+
+      if (isRetry || previousFailed) {
+        resumeImg.dataset.resumeHydrated = 'false';
+        if (resumeSource) resumeSource.removeAttribute('srcset');
+        resumeImg.src = PLACEHOLDER_GIF;
+        window.requestAnimationFrame(() => {
+          if (attemptId !== resumeLoadAttempt) return;
+          if (resumeSource && targetSrcset) resumeSource.setAttribute('srcset', targetSrcset);
+          resumeImg.dataset.resumeHydrated = 'true';
+          if (targetSrc) resumeImg.src = targetSrc;
+          if (resumeImg.complete && resumeImg.naturalWidth > 1) {
+            clearResumeTimeout();
+            setResumeState('loaded');
+          }
+        });
+      } else {
+        assignTargets();
+      }
+    };
+
+    if (resumeImg && resumeStage) {
+      resumeImg.addEventListener('load', () => {
+        if (resumeImg.dataset.resumeHydrated !== 'true' || resumeImg.naturalWidth <= 1) return;
+        clearResumeTimeout();
+        setResumeState('loaded');
+      });
+      resumeImg.addEventListener('error', () => {
+        if (resumeImg.dataset.resumeHydrated !== 'true') return;
+        clearResumeTimeout();
+        setResumeState('error');
+      });
+    }
+
+    if (resumeRetryBtn) {
+      resumeRetryBtn.addEventListener('click', () => startResumePreviewLoad({ isRetry: true }));
+    }
+
     const finishClose = (dialog) => {
       dialog.classList.remove('is-closing');
       if (dialog.open) dialog.close();
+      if (dialog === resumeModal) {
+        clearResumeTimeout();
+        if (resumeStage && resumeStage.dataset.resumeState === 'loading') {
+          resumeLoadAttempt += 1;
+        }
+      }
       if (dialog.id === 'certificate-lightbox') {
         const lbImg = document.getElementById('certificate-lightbox-image');
         const lbTitle = document.getElementById('certificate-lightbox-title');
@@ -638,6 +773,9 @@
       }
       dialog.classList.remove('is-closing');
       hydrateLazyMedia(dialog);
+      if (dialog === resumeModal) {
+        startResumePreviewLoad({ isRetry: false });
+      }
       dialog.querySelectorAll('.dialog-gallery[data-gallery]').forEach((galleryEl) => {
         ensureGalleryInitialized(galleryEl);
       });
@@ -669,38 +807,69 @@
       });
     });
 
-    /* ---------- Certificate filters & lightbox carousel ---------- */
+    /* ---------- Certificate filters, mobile disclosure & lightbox carousel ---------- */
     const certGrid = document.getElementById('certificate-grid');
     const certCards = certGrid ? Array.from(certGrid.querySelectorAll('.certificate-card')) : [];
     const certFilterBtns = Array.from(document.querySelectorAll('.cert-filters [data-cert-filter]'));
     const certFilterStatus = document.getElementById('cert-filter-status');
+    const certsToggle = document.getElementById('certs-toggle');
+    const certsToggleLabel = certsToggle && certsToggle.querySelector('span');
+    const mobileCertQuery = window.matchMedia ? window.matchMedia('(max-width: 767px)') : null;
     const skillKeyChips = Array.from(document.querySelectorAll('.skill-chip[data-skill-key]'));
     const skillCertChips = Array.from(document.querySelectorAll('.skill-chip[data-skill-scroll][data-cert-filter]'));
 
     skillKeyChips.forEach((chip) => chip.setAttribute('aria-pressed', 'false'));
     skillCertChips.forEach((chip) => chip.setAttribute('aria-pressed', 'false'));
 
-    const applyCertFilter = (filterKey) => {
-      if (!certCards.length) return;
-      const key = (filterKey || 'all').toLowerCase();
+    let activeCertFilter = 'all';
+    let certExpanded = false;
+
+    const isMobileCertViewport = () =>
+      Boolean(mobileCertQuery ? mobileCertQuery.matches : window.innerWidth <= 767);
+
+    const renderCertificates = ({ animate = false } = {}) => {
+      if (!certGrid || !certCards.length) return;
+      const key = activeCertFilter;
+      const isFiltered = key !== 'all';
+      const isMobile = isMobileCertViewport();
       const matchedCards = [];
 
-      if (key !== 'all') {
+      if (isFiltered) {
         const certToolbar = document.querySelector('.cert-toolbar.reveal');
         if (certToolbar) certToolbar.classList.add('is-visible');
       }
 
-      certCards.forEach((card) => {
+      certCards.forEach((card, idx) => {
         const cats = (card.dataset.certCategory || '').toLowerCase().split(/\s+/).filter(Boolean);
-        const matches = key === 'all' || cats.includes(key);
+        const matches = !isFiltered || cats.includes(key);
         card.hidden = !matches;
         if (matches) {
-          card.classList.add('is-visible');
           matchedCards.push(card);
+          if (isFiltered || certExpanded || !isMobile || idx < 4) {
+            card.classList.add('is-visible');
+          }
         }
       });
 
-      animateFilteredCards(matchedCards);
+      certGrid.classList.toggle('is-filtered', isFiltered);
+      certGrid.classList.toggle('is-expanded', !isFiltered && certExpanded);
+
+      if (animate) {
+        const visibleMatched = isFiltered || certExpanded || !isMobile ? matchedCards : matchedCards.slice(0, 4);
+        animateFilteredCards(visibleMatched);
+      }
+
+      if (certsToggle) {
+        certsToggle.setAttribute('aria-expanded', String(certExpanded));
+        if (certsToggleLabel) {
+          certsToggleLabel.textContent = certExpanded
+            ? 'Show fewer certifications'
+            : `Show all ${certCards.length} certifications`;
+        }
+        if (certsToggle.parentElement) {
+          certsToggle.parentElement.hidden = isFiltered || certCards.length <= 4;
+        }
+      }
 
       certFilterBtns.forEach((btn) => {
         btn.setAttribute('aria-pressed', String(btn.dataset.certFilter === key));
@@ -708,16 +877,46 @@
       skillCertChips.forEach((chip) => {
         chip.setAttribute('aria-pressed', String((chip.dataset.certFilter || '').toLowerCase() === key));
       });
+
       if (certFilterStatus) {
-        certFilterStatus.textContent = `Showing ${matchedCards.length} of ${certCards.length} certifications`;
+        const visibleCount = isFiltered
+          ? matchedCards.length
+          : !isMobile || certExpanded
+            ? certCards.length
+            : Math.min(4, certCards.length);
+        certFilterStatus.textContent = `Showing ${visibleCount} of ${certCards.length} certifications`;
       }
-      measureLayout();
+
+      scheduleMeasureLayout(true);
       scheduleScrollState();
     };
+
+    const applyCertFilter = (filterKey) => {
+      activeCertFilter = (filterKey || 'all').toLowerCase();
+      renderCertificates({ animate: true });
+    };
+
+    if (certsToggle && certGrid) {
+      certsToggle.addEventListener('click', () => {
+        certExpanded = !certExpanded;
+        renderCertificates({ animate: false });
+      });
+    }
+
+    if (mobileCertQuery) {
+      const handleCertViewportChange = () => renderCertificates({ animate: false });
+      if (typeof mobileCertQuery.addEventListener === 'function') {
+        mobileCertQuery.addEventListener('change', handleCertViewportChange);
+      } else if (typeof mobileCertQuery.addListener === 'function') {
+        mobileCertQuery.addListener(handleCertViewportChange);
+      }
+    }
 
     certFilterBtns.forEach((btn) => {
       btn.addEventListener('click', () => applyCertFilter(btn.dataset.certFilter || 'all'));
     });
+
+    renderCertificates({ animate: false });
 
     const lightbox = document.getElementById('certificate-lightbox');
     const lightboxImage = document.getElementById('certificate-lightbox-image');
@@ -780,7 +979,7 @@
         button.addEventListener('click', () => {
           activeCertButtons = Array.from(document.querySelectorAll('.certificate-image')).filter((item) => {
             const card = item.closest('.certificate-card');
-            return !card || !card.hidden;
+            return !card || (!card.hidden && window.getComputedStyle(card).display !== 'none');
           });
           const idx = activeCertButtons.indexOf(button);
           activeCertIndex = idx >= 0 ? idx : 0;
@@ -843,14 +1042,31 @@
       }
     });
 
-    /* ---------- Projects progressive disclosure, filters & skill cross-links ---------- */
+    /* ---------- Projects progressive disclosure, filters, Matrix view & skill cross-links ---------- */
     const projectsToggle = document.getElementById('projects-toggle');
     const projectGrid = document.getElementById('project-grid');
+    const projectMatrixWrap = document.getElementById('project-matrix-wrap');
+    const projectEmptyState = document.getElementById('project-empty-state');
+    const projectEmptyClear = document.getElementById('project-empty-clear');
     const projectCards = projectGrid ? Array.from(projectGrid.querySelectorAll('.project-card')) : [];
+    const matrixRows = projectMatrixWrap
+      ? Array.from(projectMatrixWrap.querySelectorAll('tbody tr[data-project-id]'))
+      : [];
     const projectFilterBtns = Array.from(document.querySelectorAll('[data-project-filter]'));
+    const projectViewBtns = Array.from(document.querySelectorAll('[data-project-view]'));
+    const projectActiveSkill = document.getElementById('project-active-skill');
+    const projectActiveSkillLabel = projectActiveSkill && projectActiveSkill.querySelector('.active-filter-label');
     const projectFilterStatus = document.getElementById('project-filter-status');
     const toggleLabelSpan = projectsToggle && projectsToggle.querySelector('span');
     let skillHighlightTimer = null;
+
+    const projectState = {
+      view: 'grid',
+      filterType: 'all',
+      filterValue: 'all',
+      filterLabel: '',
+      gridExpanded: false,
+    };
 
     const updateToggleUi = (isExpanded) => {
       if (!projectsToggle) return;
@@ -862,103 +1078,166 @@
       }
     };
 
-    const applyProjectFilter = (mode, skillKey, skillLabel) => {
+    const matchesProjectState = (el) => {
+      if (projectState.filterType === 'skill' && projectState.filterValue) {
+        const skills = (el.dataset.skills || '').toLowerCase().split(/\s+/).filter(Boolean);
+        return skills.includes(projectState.filterValue);
+      }
+      if (projectState.filterType === 'domain' && projectState.filterValue !== 'all') {
+        const cats = (el.dataset.category || '').toLowerCase().split(/\s+/).filter(Boolean);
+        return cats.includes(projectState.filterValue);
+      }
+      return true;
+    };
+
+    const renderProjectsView = ({ animate = false, highlightSkill = false } = {}) => {
       if (!projectGrid || !projectCards.length) return;
       if (skillHighlightTimer) {
         clearTimeout(skillHighlightTimer);
         skillHighlightTimer = null;
       }
-      projectCards.forEach((card) => card.classList.remove('is-skill-highlight'));
+      projectCards.forEach((card) => {
+        card.classList.remove('is-skill-highlight', 'is-tablet-wide');
+      });
 
-      if (mode === 'all') {
-        projectGrid.classList.remove('is-filtered');
-        const isExpanded = projectGrid.classList.contains('is-expanded');
-        const visibleCards = [];
-        projectCards.forEach((card, idx) => {
-          card.hidden = false;
-          if (isExpanded || idx < 3) {
-            card.classList.add('is-visible');
-            visibleCards.push(card);
-          }
-        });
-        animateFilteredCards(visibleCards);
-        if (projectsToggle && projectsToggle.parentElement) {
-          projectsToggle.parentElement.hidden = projectCards.length <= 3;
-        }
-        updateToggleUi(isExpanded);
-        if (projectFilterStatus) {
-          projectFilterStatus.textContent = isExpanded
-            ? `Showing all ${projectCards.length} projects`
-            : `Showing top 3 of ${projectCards.length} projects`;
-        }
-        projectFilterBtns.forEach((btn) => {
-          btn.setAttribute('aria-pressed', String(btn.dataset.projectFilter === 'all'));
-        });
-        skillKeyChips.forEach((chip) => chip.setAttribute('aria-pressed', 'false'));
-      } else if (mode === 'skill' && skillKey) {
-        const normalizedKey = skillKey.toLowerCase();
+      const isFiltered = projectState.filterType !== 'all';
+      const isMatrix = projectState.view === 'matrix';
+
+      if (isFiltered) {
         const projectsSection = document.getElementById('projects');
         if (projectsSection) {
           projectsSection.querySelectorAll('.section-head.reveal, .project-toolbar.reveal').forEach((el) => {
             el.classList.add('is-visible');
           });
         }
-        projectGrid.classList.add('is-filtered');
-        const matchedCards = [];
-        projectCards.forEach((card) => {
-          const skills = (card.dataset.skills || '').toLowerCase().split(/\s+/).filter(Boolean);
-          const matches = skills.includes(normalizedKey);
-          card.hidden = !matches;
-          if (matches) {
+      }
+
+      const matchedCards = [];
+      const visibleGridCards = [];
+      projectCards.forEach((card, idx) => {
+        const matches = matchesProjectState(card);
+        card.hidden = !matches;
+        if (matches) {
+          matchedCards.push(card);
+          if (isFiltered || projectState.gridExpanded || idx < 3) {
             card.classList.add('is-visible');
-            matchedCards.push(card);
+            visibleGridCards.push(card);
           }
-        });
-        animateFilteredCards(matchedCards);
-        if (projectsToggle && projectsToggle.parentElement) {
-          projectsToggle.parentElement.hidden = true;
         }
-        projectFilterBtns.forEach((btn) => btn.setAttribute('aria-pressed', 'false'));
-        skillKeyChips.forEach((chip) => {
-          chip.setAttribute('aria-pressed', String((chip.dataset.skillKey || '').toLowerCase() === normalizedKey));
-        });
-        if (projectFilterStatus) {
-          const label = skillLabel || skillKey;
-          projectFilterStatus.textContent = `Showing ${matchedCards.length} project${matchedCards.length === 1 ? '' : 's'} using ${label}`;
-        }
-        if (matchedCards.length) {
-          matchedCards.forEach((card) => card.classList.add('is-skill-highlight'));
-          skillHighlightTimer = setTimeout(() => {
-            matchedCards.forEach((card) => card.classList.remove('is-skill-highlight'));
-          }, 1600);
-        }
-      } else {
-        projectGrid.classList.add('is-filtered');
-        const matchedCards = [];
-        projectCards.forEach((card) => {
-          const cats = (card.dataset.category || '').split(/\s+/).filter(Boolean);
-          const matches = cats.includes(mode);
-          card.hidden = !matches;
-          if (matches) {
-            card.classList.add('is-visible');
-            matchedCards.push(card);
-          }
-        });
-        animateFilteredCards(matchedCards);
-        if (projectsToggle && projectsToggle.parentElement) {
-          projectsToggle.parentElement.hidden = true;
-        }
-        projectFilterBtns.forEach((btn) => {
-          btn.setAttribute('aria-pressed', String(btn.dataset.projectFilter === mode));
-        });
-        skillKeyChips.forEach((chip) => chip.setAttribute('aria-pressed', 'false'));
-        if (projectFilterStatus) {
-          projectFilterStatus.textContent = `Showing ${matchedCards.length} of ${projectCards.length} projects`;
+      });
+
+      const matchedRows = [];
+      matrixRows.forEach((row) => {
+        const matches = matchesProjectState(row);
+        row.hidden = !matches;
+        if (matches) matchedRows.push(row);
+      });
+
+      // Keep 768px-991px 2-column Grid rows symmetrical when visible non-featured count is odd.
+      const nonFeaturedVisible = visibleGridCards.filter((card) => !card.classList.contains('is-featured'));
+      if (nonFeaturedVisible.length % 2 === 1) {
+        nonFeaturedVisible[nonFeaturedVisible.length - 1].classList.add('is-tablet-wide');
+      }
+
+      projectGrid.classList.toggle('is-filtered', isFiltered);
+      projectGrid.classList.toggle('is-expanded', !isFiltered && projectState.gridExpanded);
+      projectGrid.hidden = isMatrix || matchedCards.length === 0;
+      if (projectMatrixWrap) {
+        projectMatrixWrap.hidden = !isMatrix || matchedRows.length === 0;
+      }
+      if (projectEmptyState) {
+        projectEmptyState.hidden = matchedCards.length > 0;
+      }
+
+      if (animate && !isMatrix && visibleGridCards.length) {
+        animateFilteredCards(visibleGridCards);
+      }
+
+      if (projectsToggle && projectsToggle.parentElement) {
+        projectsToggle.parentElement.hidden = isMatrix || isFiltered || projectCards.length <= 3;
+      }
+      updateToggleUi(projectState.gridExpanded);
+
+      projectViewBtns.forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.projectView === projectState.view));
+      });
+      projectFilterBtns.forEach((btn) => {
+        const active =
+          projectState.filterType === 'all'
+            ? btn.dataset.projectFilter === 'all'
+            : projectState.filterType === 'domain' && btn.dataset.projectFilter === projectState.filterValue;
+        btn.setAttribute('aria-pressed', String(active));
+      });
+      skillKeyChips.forEach((chip) => {
+        const active =
+          projectState.filterType === 'skill' &&
+          (chip.dataset.skillKey || '').toLowerCase() === projectState.filterValue;
+        chip.setAttribute('aria-pressed', String(active));
+      });
+
+      if (projectActiveSkill) {
+        const showSkillPill = projectState.filterType === 'skill' && Boolean(projectState.filterLabel);
+        projectActiveSkill.hidden = !showSkillPill;
+        if (showSkillPill) {
+          if (projectActiveSkillLabel) projectActiveSkillLabel.textContent = `Skill: ${projectState.filterLabel}`;
+          projectActiveSkill.setAttribute('aria-label', `Clear ${projectState.filterLabel} skill filter`);
         }
       }
 
-      measureLayout();
+      if (projectFilterStatus) {
+        if (matchedCards.length === 0) {
+          projectFilterStatus.textContent = 'Showing 0 matching projects';
+        } else if (projectState.filterType === 'skill') {
+          projectFilterStatus.textContent = `Showing ${matchedCards.length} project${matchedCards.length === 1 ? '' : 's'} using ${projectState.filterLabel}`;
+        } else if (projectState.filterType === 'domain') {
+          projectFilterStatus.textContent = `Showing ${matchedCards.length} of ${projectCards.length} projects`;
+        } else if (isMatrix) {
+          projectFilterStatus.textContent = `Comparing all ${projectCards.length} projects`;
+        } else {
+          projectFilterStatus.textContent = projectState.gridExpanded
+            ? `Showing all ${projectCards.length} projects`
+            : `Showing top 3 of ${projectCards.length} projects`;
+        }
+      }
+
+      if (highlightSkill && !isMatrix && matchedCards.length) {
+        matchedCards.forEach((card) => card.classList.add('is-skill-highlight'));
+        skillHighlightTimer = setTimeout(() => {
+          matchedCards.forEach((card) => card.classList.remove('is-skill-highlight'));
+        }, 1600);
+      }
+
+      scheduleMeasureLayout(true);
       scheduleScrollState();
+    };
+
+    const applyProjectFilter = (mode, skillKey, skillLabel) => {
+      if (mode === 'skill' && skillKey) {
+        projectState.filterType = 'skill';
+        projectState.filterValue = skillKey.toLowerCase();
+        projectState.filterLabel = skillLabel || skillKey;
+        renderProjectsView({ animate: true, highlightSkill: true });
+        return;
+      }
+      const domain = (mode || 'all').toLowerCase();
+      if (domain === 'all') {
+        projectState.filterType = 'all';
+        projectState.filterValue = 'all';
+        projectState.filterLabel = '';
+      } else {
+        projectState.filterType = 'domain';
+        projectState.filterValue = domain;
+        projectState.filterLabel = '';
+      }
+      renderProjectsView({ animate: true, highlightSkill: false });
+    };
+
+    const clearToAllProjects = (restoreFocus = false) => {
+      applyProjectFilter('all');
+      if (restoreFocus) {
+        const allBtn = projectFilterBtns.find((btn) => btn.dataset.projectFilter === 'all');
+        if (allBtn) allBtn.focus();
+      }
     };
 
     if (projectsToggle && projectGrid) {
@@ -966,18 +1245,8 @@
         projectsToggle.parentElement.hidden = true;
       } else {
         projectsToggle.addEventListener('click', () => {
-          const isExpanded = projectGrid.classList.toggle('is-expanded');
-          updateToggleUi(isExpanded);
-          if (isExpanded) {
-            projectCards.forEach((card) => card.classList.add('is-visible'));
-          }
-          if (projectFilterStatus) {
-            projectFilterStatus.textContent = isExpanded
-              ? `Showing all ${projectCards.length} projects`
-              : `Showing top 3 of ${projectCards.length} projects`;
-          }
-          measureLayout();
-          scheduleScrollState();
+          projectState.gridExpanded = !projectState.gridExpanded;
+          renderProjectsView({ animate: false, highlightSkill: false });
         });
       }
     }
@@ -985,6 +1254,25 @@
     projectFilterBtns.forEach((btn) => {
       btn.addEventListener('click', () => applyProjectFilter(btn.dataset.projectFilter || 'all'));
     });
+
+    projectViewBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextView = btn.dataset.projectView === 'matrix' ? 'matrix' : 'grid';
+        if (projectState.view === nextView) return;
+        projectState.view = nextView;
+        renderProjectsView({ animate: false, highlightSkill: false });
+      });
+    });
+
+    if (projectActiveSkill) {
+      projectActiveSkill.addEventListener('click', () => clearToAllProjects(true));
+    }
+
+    if (projectEmptyClear) {
+      projectEmptyClear.addEventListener('click', () => clearToAllProjects(true));
+    }
+
+    renderProjectsView({ animate: false, highlightSkill: false });
 
     document.querySelectorAll('.skill-chip[data-skill-key]').forEach((chip) => {
       chip.addEventListener('click', () => {

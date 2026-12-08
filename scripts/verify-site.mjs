@@ -266,11 +266,123 @@ export function isExternalOrIgnoredRef(ref) {
   );
 }
 
+export function normalizeTokenList(raw) {
+  return [...new Set(String(raw || '').toLowerCase().split(/\s+/).filter(Boolean))].sort().join(' ');
+}
+
+export function extractProjectMatrixParity(indexHtml) {
+  const dialogIds = new Set([...indexHtml.matchAll(/<dialog\b[^>]*\bid="([^"]+)"/gi)].map((m) => m[1]));
+
+  const cardMatches = [...indexHtml.matchAll(/<article\b([^>]*\bclass="[^"]*\bproject-card\b[^"]*"[^>]*)>([\s\S]*?)<\/article>/gi)];
+  const cards = cardMatches.map((m) => {
+    const attrs = m[1];
+    const body = m[2];
+    const id = attrs.match(/\bdata-project-id="([^"]+)"/i)?.[1] || '';
+    const categories = normalizeTokenList(attrs.match(/\bdata-category="([^"]*)"/i)?.[1] || '');
+    const skills = normalizeTokenList(attrs.match(/\bdata-skills="([^"]*)"/i)?.[1] || '');
+    const dialogs = [...new Set([...body.matchAll(/\bdata-dialog-open="([^"]+)"/gi)].map((d) => d[1]))];
+    return { id, categories, skills, dialogs };
+  });
+
+  const matrixSectionMatch = indexHtml.match(/<div\b[^>]*\bid="project-matrix-wrap"[^>]*>([\s\S]*?)<\/table>/i);
+  const matrixHtml = matrixSectionMatch ? matrixSectionMatch[1] : '';
+  const rowMatches = [...matrixHtml.matchAll(/<tr\b([^>]*\bdata-project-id="[^"]*"[^>]*)>([\s\S]*?)<\/tr>/gi)];
+  const rows = rowMatches.map((m) => {
+    const attrs = m[1];
+    const body = m[2];
+    const id = attrs.match(/\bdata-project-id="([^"]+)"/i)?.[1] || '';
+    const categories = normalizeTokenList(attrs.match(/\bdata-category="([^"]*)"/i)?.[1] || '');
+    const skills = normalizeTokenList(attrs.match(/\bdata-skills="([^"]*)"/i)?.[1] || '');
+    const dialogs = [...new Set([...body.matchAll(/\bdata-dialog-open="([^"]+)"/gi)].map((d) => d[1]))];
+    return { id, categories, skills, dialogs };
+  });
+
+  return { dialogIds, cards, rows };
+}
+
+export function validateProjectMatrixConsistency(indexHtml, reporter, { expectedProjects = 6 } = {}) {
+  const { dialogIds, cards, rows } = extractProjectMatrixParity(indexHtml);
+  let parityOk = true;
+  const fail = (label, detail) => {
+    parityOk = false;
+    reporter.fail(label, detail);
+  };
+
+  if (expectedProjects > 0 && cards.length !== expectedProjects) {
+    fail('Project cards', `Expected ${expectedProjects} project cards in #project-grid, found ${cards.length}.`);
+  }
+  if (expectedProjects > 0 && rows.length !== expectedProjects) {
+    fail('Project matrix', `Expected ${expectedProjects} project rows in #project-matrix-wrap, found ${rows.length}.`);
+  }
+  if (cards.length !== rows.length) {
+    fail('Project matrix parity', `Card count (${cards.length}) does not match Matrix row count (${rows.length}).`);
+  }
+
+  const cardIds = new Set();
+  for (const [idx, card] of cards.entries()) {
+    if (!card.id) {
+      fail('Project card ID', `Project card #${idx + 1} is missing data-project-id.`);
+    } else if (cardIds.has(card.id)) {
+      fail('Project card ID', `Duplicate project card data-project-id "${card.id}".`);
+    } else {
+      cardIds.add(card.id);
+    }
+    for (const dlgId of card.dialogs) {
+      if (!dialogIds.has(dlgId)) {
+        fail('Project card dialog', `Card "${card.id || idx + 1}" targets missing dialog "#${dlgId}".`);
+      }
+    }
+  }
+
+  const rowIds = new Set();
+  for (const [idx, row] of rows.entries()) {
+    if (!row.id) {
+      fail('Project matrix ID', `Matrix row #${idx + 1} is missing data-project-id.`);
+    } else if (rowIds.has(row.id)) {
+      fail('Project matrix ID', `Duplicate Matrix row data-project-id "${row.id}".`);
+    } else {
+      rowIds.add(row.id);
+    }
+    if (!cardIds.has(row.id)) {
+      fail('Project matrix orphan', `Orphaned Matrix row "${row.id}" has no matching project card.`);
+    }
+    for (const dlgId of row.dialogs) {
+      if (!dialogIds.has(dlgId)) {
+        fail('Project matrix dialog', `Matrix row "${row.id || idx + 1}" targets missing dialog "#${dlgId}".`);
+      }
+    }
+  }
+
+  const pairCount = Math.min(cards.length, rows.length);
+  for (let i = 0; i < pairCount; i += 1) {
+    const card = cards[i];
+    const row = rows[i];
+    if (card.id !== row.id) {
+      fail('Project matrix order', `Position ${i + 1} order mismatch: card "${card.id}" vs Matrix row "${row.id}".`);
+      continue;
+    }
+    if (card.categories !== row.categories) {
+      fail('Project matrix categories', `Category mismatch on "${card.id}": card="${card.categories}" vs matrix="${row.categories}".`);
+    }
+    if (card.skills !== row.skills) {
+      fail('Project matrix skills', `Skill mismatch on "${card.id}": card="${card.skills}" vs matrix="${row.skills}".`);
+    }
+    if (card.dialogs.join(',') !== row.dialogs.join(',')) {
+      fail('Project matrix dialog link', `Dialog mismatch on "${card.id}": card="${card.dialogs.join(',')}" vs matrix="${row.dialogs.join(',')}".`);
+    }
+  }
+
+  if (parityOk && cards.length > 0) {
+    reporter.pass('Project matrix parity', `${cards.length} cards and ${rows.length} Matrix rows verified in sync`);
+  }
+}
+
 export function runSiteVerification({
   repoRoot = DEFAULT_REPO_ROOT,
   strictEol = false,
   platform = process.platform,
   minGalleries = 6,
+  expectedProjects = 6,
 } = {}) {
   const passes = [];
   const warnings = [];
@@ -512,6 +624,37 @@ export function runSiteVerification({
     } else {
       reporter.pass('Resume-sync consistency', `All 4 #resumeModal references match manifest ${ver}`);
     }
+
+    const sourceUpdatedAt = manifest?.source?.updatedAt;
+    const parsedSourceMs = typeof sourceUpdatedAt === 'string' && /^\d{4}-\d{2}-\d{2}(?:T|$)/.test(sourceUpdatedAt)
+      ? Date.parse(sourceUpdatedAt)
+      : Number.NaN;
+    if (Number.isNaN(parsedSourceMs)) {
+      reporter.fail('Resume freshness manifest', 'Missing or invalid source.updatedAt in .github/resume-sync/manifest.json.');
+    } else {
+      const expectedIso = new Date(parsedSourceMs).toISOString().slice(0, 10);
+      const expectedDisplay = new Intl.DateTimeFormat('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).format(new Date(parsedSourceMs));
+      const rawFreshnessIds = [...indexHtml.matchAll(/(?<![a-zA-Z0-9_-])id="resume-sync-date"/g)];
+      const timeMatches = [...indexHtml.matchAll(/<time\b[^>]*\bid="resume-sync-date"[^>]*datetime="([^"]*)"[^>]*>([\s\S]*?)<\/time>/g)];
+      if (rawFreshnessIds.length !== 1 || timeMatches.length !== 1) {
+        reporter.fail(
+          'Resume freshness markup',
+          `Expected exactly 1 valid #resume-sync-date <time> element in index.html (found id=${rawFreshnessIds.length}, time=${timeMatches.length}).`,
+        );
+      } else if (timeMatches[0][1] !== expectedIso || timeMatches[0][2].trim() !== expectedDisplay) {
+        reporter.fail(
+          'Resume freshness mismatch',
+          `#resume-sync-date (${timeMatches[0][1]} / "${timeMatches[0][2].trim()}") does not match manifest source.updatedAt (${expectedIso} / "${expectedDisplay}").`,
+        );
+      } else {
+        reporter.pass('Resume freshness', `#resume-sync-date matches manifest source.updatedAt (${expectedIso})`);
+      }
+    }
   }
 
   function collectJsFiles(dirRel) {
@@ -597,7 +740,7 @@ export function runSiteVerification({
     }
     reporter.pass('Privacy invariant', 'No protected phone-number patterns in index.html, 404.html, js/custom.js, or sitemap.xml');
 
-    const ids = [...indexHtml.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+    const ids = [...indexHtml.matchAll(/(?<![a-zA-Z0-9_-])id="([^"]+)"/g)].map((m) => m[1]);
     const seen = new Set();
     const dupes = new Set();
     for (const id of ids) {
@@ -608,6 +751,15 @@ export function runSiteVerification({
       reporter.fail('Duplicate IDs', `index.html has duplicate element IDs: ${[...dupes].join(', ')}`);
     } else {
       reporter.pass('DOM IDs', `${ids.length} unique element IDs in index.html`);
+    }
+
+    const brokenAnchors = [...indexHtml.matchAll(/\bhref="#([^"]+)"/g)]
+      .map((m) => m[1])
+      .filter((id) => !id.startsWith('icon-') && !seen.has(id));
+    if (brokenAnchors.length) {
+      reporter.fail('Internal anchors', `index.html links to missing anchor ID(s): ${[...new Set(brokenAnchors)].join(', ')}`);
+    } else {
+      reporter.pass('Internal anchors', 'All internal #anchor references resolve cleanly in index.html');
     }
 
     const certVerifyTag = indexHtml.match(/<a[^>]*id="cert-lb-verify"[^>]*>/i)?.[0] || '';
@@ -642,9 +794,16 @@ export function runSiteVerification({
     reporter.pass('Assetsignore', 'scripts/ and package.json excluded from public Cloudflare assets');
   }
 
+  function checkProjectMatrixConsistency() {
+    const indexHtml = readUtf8('index.html');
+    if (!indexHtml) return;
+    validateProjectMatrixConsistency(indexHtml, reporter, { expectedProjects });
+  }
+
   checkCspAndHeaders();
   checkAssetsAndGalleries();
   checkCacheBustingAndResumeSync();
+  checkProjectMatrixConsistency();
   checkJsSyntax();
   checkJsonLdAndSitemap();
   checkPrivacyAndHygiene();
