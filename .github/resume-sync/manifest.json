@@ -4,40 +4,40 @@
     "provider": "reactive-resume",
     "resumeId": "01a212bc-0b8d-72a3-aa40-dd750c244798",
     "resumeName": "Paulson J - Master Resume",
-    "updatedAt": "2026-12-07T13:30:09.487Z",
-    "contentHash": "sha256:e009dad50902bf660526116208c806b9b781477e229cb2515812efb387fc2b88",
+    "updatedAt": "2026-12-08T07:17:43.286Z",
+    "contentHash": "sha256:cf87f620a76d369705da2c97aea32d356e941228b381a51dca59ea59daeae3fb",
     "isPublic": false
   },
   "sync": {
-    "revision": "2026-12-07T13:30:09.487Z#ef5eccf205b0",
-    "shortVersion": "20261207-ef5ecc",
-    "lastSuccessfulSyncAt": "2026-12-07T13:31:12.574Z",
-    "exportTimestamp": "2026-12-07T13:31:12.574Z",
-    "trigger": "cli"
+    "revision": "2026-12-08T07:17:43.286Z#0a1f1a974e63",
+    "shortVersion": "20261208-0a1f1a",
+    "lastSuccessfulSyncAt": "2026-12-08T07:19:06.158Z",
+    "exportTimestamp": "2026-12-08T07:19:06.158Z",
+    "trigger": "workflow_dispatch"
   },
   "artifacts": {
     "pdf": {
       "path": "docs/Paulson_J_Resume.pdf",
-      "sha256": "ef5eccf205b08ae48ce600d4a6f6cffed4be5f9fbd2abefc19d068382a64a0a6",
-      "bytes": 78666,
+      "sha256": "0a1f1a974e63481d1c77a01339df6876ebfbcff5a15d026b0dc53110ba970211",
+      "bytes": 80292,
       "pageCount": 1,
-      "extractedChars": 3453
+      "extractedChars": 3516
     },
     "previewWebp": {
       "path": "img/resume-preview.webp",
-      "sha256": "0f0ffcd0578939e3be68f019b7b4446ef86622d45d7a8a3fee38f0af9a8676e7",
-      "bytes": 362246,
+      "sha256": "040aa3dc94992d6f4077cff975188b43304db183a2b9166691f76a4974050ee6",
+      "bytes": 369012,
       "width": 1440,
       "height": 2036,
-      "inkRatio": 0.2871
+      "inkRatio": 0.2951
     },
     "previewJpg": {
       "path": "img/resume-preview.jpg",
-      "sha256": "311ac3e867bdfd6599ba38ff684d5491eba8454d96672a6538035840d7e6f749",
-      "bytes": 407003,
+      "sha256": "79852e4def9084a19a96c4570f598b891f68b9a7611db34bc197a133e56251b0",
+      "bytes": 420080,
       "width": 1440,
       "height": 2036,
-      "inkRatio": 0.1904
+      "inkRatio": 0.201
     }
   }
 }
