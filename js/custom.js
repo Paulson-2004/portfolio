@@ -454,6 +454,9 @@
         (resumeImg.dataset.resumeHydrated === 'true' && resumeImg.complete && resumeImg.naturalWidth <= 1);
 
       setResumeState('loading');
+      if (isRetry && document.activeElement === resumeRetryBtn) {
+        resumeStage.focus({ preventScroll: true });
+      }
       resumeTimeoutId = setTimeout(() => {
         resumeTimeoutId = 0;
         if (attemptId !== resumeLoadAttempt || resumeStage.dataset.resumeState !== 'loading') return;
