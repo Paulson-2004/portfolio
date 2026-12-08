@@ -52,7 +52,7 @@
       }, 1500);
     }());
   </script>
-  <link href="css/style.css?v=20261208-1" rel="stylesheet">
+  <link href="css/style.css?v=20261208-3" rel="stylesheet">
   <title>Paulson J | Software Developer | Java &amp; Full Stack Development</title>
   <script type="application/ld+json">
   {
@@ -246,7 +246,7 @@
     <section class="hero" id="about" aria-labelledby="hero-title">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="hero-status hero-in"><span class="status-dot" aria-hidden="true"></span>Available for opportunities</p>
+          <p class="hero-status hero-in"><span class="status-dot" aria-hidden="true"></span>Open to entry-level Software Developer roles · Java Backend &amp; Full Stack</p>
           <h1 id="hero-title" class="hero-title">
             <span class="line"><span>I’m Paulson J.</span></span>
             <span class="line"><span>I build software</span></span>
@@ -319,11 +319,21 @@
             <button type="button" class="filter-pill" data-project-filter="ai" aria-pressed="false">AI &amp; Privacy</button>
             <button type="button" class="filter-pill" data-project-filter="mobile" aria-pressed="false">Mobile</button>
           </div>
-          <span class="filter-status" id="project-filter-status" aria-live="polite">Showing top 3 of 6 projects</span>
+          <div class="project-toolbar-meta">
+            <button type="button" class="active-filter-pill" id="project-active-skill" hidden>
+              <span class="active-filter-label"></span>
+              <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
+            </button>
+            <div class="filter-bar view-toggle" role="group" aria-label="Project view mode">
+              <button type="button" class="filter-pill" data-project-view="grid" aria-pressed="true">Grid</button>
+              <button type="button" class="filter-pill" data-project-view="matrix" aria-pressed="false">Matrix</button>
+            </div>
+            <span class="filter-status" id="project-filter-status" aria-live="polite">Showing top 3 of 6 projects</span>
+          </div>
         </div>
 
         <div class="project-grid" id="project-grid">
-          <article class="project-card is-featured reveal" data-category="fullstack backend" data-skills="nextjs typescript nestjs postgresql prisma tailwind react nodejs">
+          <article class="project-card is-featured reveal" data-project-id="chapterwhen" data-category="fullstack backend" data-skills="nextjs typescript nestjs postgresql prisma tailwind react nodejs">
             <button type="button" class="project-image" data-dialog-open="modal-chapterwhen" aria-label="Open ChapterWhen architecture and case study">
               <span class="project-shot">
                 <img class="media-light-surface" src="img/projects/chapterwhen/chapterwhen-home.webp" srcset="img/projects/chapterwhen/chapterwhen-home-sm.webp 640w, img/projects/chapterwhen/chapterwhen-home.webp 1440w" sizes="(max-width: 991px) calc(100vw - 40px), 700px" alt="ChapterWhen Web Novels and Light Novels live platform interface" width="1440" height="900" loading="lazy" decoding="async">
@@ -366,7 +376,7 @@
             </div>
           </article>
 
-          <article class="project-card reveal" data-category="fullstack backend" data-skills="react nodejs express mongodb">
+          <article class="project-card reveal" data-project-id="rewear" data-category="fullstack backend" data-skills="react nodejs express mongodb">
             <button type="button" class="project-image" data-dialog-open="modal-rewear" aria-label="Open ReWear case study">
               <span class="project-shot">
                 <img src="img/projects/rewear/rewear-homepage.webp" srcset="img/projects/rewear/rewear-homepage-sm.webp 640w, img/projects/rewear/rewear-homepage.webp 1600w" sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 991px) 45vw, 560px" alt="ReWear Clothing Exchange Marketplace interface" width="1600" height="900" loading="lazy" decoding="async">
@@ -406,7 +416,7 @@
             </div>
           </article>
 
-          <article class="project-card reveal" data-category="fullstack backend" data-skills="react nodejs express postgresql tailwind">
+          <article class="project-card reveal" data-project-id="fingrow" data-category="fullstack backend" data-skills="react nodejs express postgresql tailwind">
             <button type="button" class="project-image" data-dialog-open="modal-fingrow" aria-label="Open FinGrow case study">
               <span class="project-shot">
                 <img class="media-light-surface" src="img/projects/fingrow/fingrow-dashboard.webp" srcset="img/projects/fingrow/fingrow-dashboard-sm.webp 640w, img/projects/fingrow/fingrow-dashboard.webp 1440w" sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 991px) 45vw, 560px" alt="FinGrow personal finance and habit tracking dashboard" width="1440" height="900" loading="lazy" decoding="async">
@@ -447,7 +457,7 @@
             </div>
           </article>
 
-          <article class="project-card reveal" data-category="ai backend mobile" data-skills="python flask flutter dart mysql postgresql ocr">
+          <article class="project-card reveal" data-project-id="privlock" data-category="ai backend mobile" data-skills="python flask flutter dart mysql postgresql ocr">
             <button type="button" class="project-image" data-dialog-open="modal-privlock" aria-label="Open PrivLock AI case study">
               <span class="project-shot">
                 <img class="media-light-surface" src="img/projects/privlock-ai/privlock-ai.webp" srcset="img/projects/privlock-ai/privlock-ai-sm.webp 640w, img/projects/privlock-ai/privlock-ai.webp 1440w" sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 991px) 45vw, 380px" alt="PrivLock AI intelligent PII detection and redaction interface" width="1440" height="810" loading="lazy" decoding="async">
@@ -489,7 +499,7 @@
             </div>
           </article>
 
-          <article class="project-card reveal" data-category="fullstack backend" data-skills="python flask sqlserver html css">
+          <article class="project-card reveal" data-project-id="ecotrack" data-category="fullstack backend" data-skills="python flask sqlserver html css">
             <button type="button" class="project-image project-image-center" data-dialog-open="modal-ecotrack" aria-label="Open EcoTrack case study">
               <span class="project-shot">
                 <img src="img/projects/eco-track/eco-tracker.webp" srcset="img/projects/eco-track/eco-tracker-sm.webp 640w, img/projects/eco-track/eco-tracker.webp 1600w" sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 991px) 45vw, 380px" alt="EcoTrack carbon footprint application" width="1600" height="743" loading="lazy" decoding="async">
@@ -524,7 +534,7 @@
             </div>
           </article>
 
-          <article class="project-card reveal" data-category="backend" data-skills="nodejs express javascript html css sqlserver">
+          <article class="project-card reveal" data-project-id="college-fees" data-category="backend" data-skills="nodejs express javascript html css sqlserver">
             <button type="button" class="project-image project-image-center" data-dialog-open="modal-college-fees" aria-label="Open College Fees Checker case study">
               <span class="project-shot">
                 <img class="media-light-surface" src="img/projects/college-fees/college-fees.webp" srcset="img/projects/college-fees/college-fees-sm.webp 640w, img/projects/college-fees/college-fees.webp 1600w" sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 991px) 45vw, 380px" alt="College Fees Checker application" width="1600" height="900" loading="lazy" decoding="async">
@@ -559,6 +569,261 @@
               </div>
             </div>
           </article>
+        </div>
+
+        <div class="project-matrix-wrap" id="project-matrix-wrap" hidden>
+          <table class="project-matrix" role="table">
+            <caption class="sr-only">Comparison of all six portfolio projects across frontend, backend and authentication, database, testing evidence, and links</caption>
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">Project</th>
+                <th scope="col" role="columnheader">Frontend</th>
+                <th scope="col" role="columnheader">Backend &amp; Auth</th>
+                <th scope="col" role="columnheader">Database</th>
+                <th scope="col" role="columnheader">Testing &amp; Evidence</th>
+                <th scope="col" role="columnheader">Links</th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              <tr role="row" data-project-id="chapterwhen" data-category="fullstack backend" data-skills="nextjs typescript nestjs postgresql prisma tailwind react nodejs">
+                <th scope="row" role="rowheader">
+                  <span class="matrix-project-num">01</span>
+                  <span class="matrix-project-name">ChapterWhen</span>
+                  <span class="matrix-project-type">Full-Stack Platform · PWA</span>
+                </th>
+                <td role="cell">
+                  <span class="matrix-cell-label">Frontend</span>
+                  <span class="matrix-cell-value">Next.js, React, TypeScript, Tailwind CSS (Cloudflare Workers PWA)</span>
+                </td>
+                <td role="cell">
+                  <span class="matrix-cell-label">Backend &amp; Auth</span>
+                  <span class="matrix-cell-value">Modular NestJS REST API · Argon2id, HttpOnly JWT, RBAC, CSRF</span>
+                </td>
+                <td role="cell">
+                  <span class="matrix-cell-label">Database</span>
+                  <span class="matrix-cell-value">PostgreSQL (Prisma)</span>
+                </td>
+                <td role="cell">
+                  <span class="matrix-cell-label">Testing &amp; Evidence</span>
+                  <span class="matrix-cell-value">Automated API &amp; frontend unit suites + GitHub Actions CI</span>
+                </td>
+                <td role="cell" class="matrix-links-cell">
+                  <span class="matrix-cell-label">Links</span>
+                  <span class="matrix-links">
+                    <button type="button" class="text-link text-link-button" data-dialog-open="modal-chapterwhen">
+                      Case study<span class="sr-only"> for ChapterWhen</span>
+                      <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+                    </button>
+                    <a class="text-link" href="https://www.chapterwhen.app" target="_blank" rel="noopener noreferrer">
+                      Live<span class="sr-only">: ChapterWhen (opens in a new tab)</span>
+                      <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg>
+                    </a>
+                    <span class="repo-status" title="Source repository is private">
+                      <svg class="icon" aria-hidden="true"><use href="#icon-lock"/></svg>
+                      Private repo
+                    </span>
+                  </span>
+                </td>
+              </tr>
+              <tr role="row" data-project-id="rewear" data-category="fullstack backend" data-skills="react nodejs express mongodb">
+                <th scope="row" role="rowheader">
+                  <span class="matrix-project-num">02</span>
+                  <span class="matrix-project-name">ReWear</span>
+                  <span class="matrix-project-type">Clothing Exchange Marketplace</span>
+                </th>
+                <td role="cell">
+                  <span class="matrix-cell-label">Frontend</span>
+                  <span class="matrix-cell-value">React SPA (Vite, React Router)</span>
+                </td>
+                <td role="cell">
+                  <span class="matrix-cell-label">Backend &amp; Auth</span>
+                  <span class="matrix-cell-value">Node.js, Express · HttpOnly JWT (<code>bcryptjs</code>), RBAC, Cloudinary</span>
+                </td>
+                <td role="cell">
+                  <span class="matrix-cell-label">Database</span>
+                  <span class="matrix-cell-value">MongoDB (Mongoose)</span>
+                </td>
+                <td role="cell">
+                  <span class="matrix-cell-label">Testing &amp; Evidence</span>
+                  <span class="matrix-cell-value">10 backend API integration scripts (local API &amp; MongoDB)</span>
+                </td>
+                <td role="cell" class="matrix-links-cell">
+                  <span class="matrix-cell-label">Links</span>
+                  <span class="matrix-links">
+                    <button type="button" class="text-link text-link-button" data-dialog-open="modal-rewear">
+                      Case study<span class="sr-only"> for ReWear</span>
+                      <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+                    </button>
+                    <a class="text-link" href="https://rewear-swap.vercel.app/" target="_blank" rel="noopener noreferrer">
+                      Live<span class="sr-only">: ReWear (opens in a new tab)</span>
+                      <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg>
+                    </a>
+                    <a class="text-link" href="https://github.com/Paulson-2004/clothing-exchange-marketplace" target="_blank" rel="noopener noreferrer">
+                      GitHub<span class="sr-only"> repository for ReWear (opens in a new tab)</span>
+                      <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
+                    </a>
+                  </span>
+                </td>
+              </tr>
+              <tr role="row" data-project-id="fingrow" data-category="fullstack backend" data-skills="react nodejs express postgresql tailwind">
+                <th scope="row" role="rowheader">
+                  <span class="matrix-project-num">03</span>
+                  <span class="matrix-project-name">FinGrow</span>
+                  <span class="matrix-project-type">Personal Finance</span>
+                </th>
+                <td role="cell">
+                  <span class="matrix-cell-label">Frontend</span>
+                  <span class="matrix-cell-value">React, Tailwind CSS, TanStack Query, Recharts</span>
+                </td>
+                <td role="cell">
+                  <span class="matrix-cell-label">Backend &amp; Auth</span>
+                  <span class="matrix-cell-value">Node.js, Express 5 · HS256 JWT (DB re-check), Zod <code>.strict()</code></span>
+                </td>
+                <td role="cell">
+                  <span class="matrix-cell-label">Database</span>
+                  <span class="matrix-cell-value">PostgreSQL (raw <code>pg</code>, 5 SQL migrations)</span>
+                </td>
+                <td role="cell">
+                  <span class="matrix-cell-label">Testing &amp; Evidence</span>
+                  <span class="matrix-cell-value">322 unit &amp; RTL tests passed; 11 DB-gated integration suites</span>
+                </td>
+                <td role="cell" class="matrix-links-cell">
+                  <span class="matrix-cell-label">Links</span>
+                  <span class="matrix-links">
+                    <button type="button" class="text-link text-link-button" data-dialog-open="modal-fingrow">
+                      Case study<span class="sr-only"> for FinGrow</span>
+                      <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+                    </button>
+                    <a class="text-link" href="https://fingrow-habit-tracker.vercel.app/" target="_blank" rel="noopener noreferrer">
+                      Live<span class="sr-only">: FinGrow (opens in a new tab)</span>
+                      <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg>
+                    </a>
+                    <a class="text-link" href="https://github.com/Paulson-2004/financial-habit-tracker" target="_blank" rel="noopener noreferrer">
+                      GitHub<span class="sr-only"> repository for FinGrow (opens in a new tab)</span>
+                      <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
+                    </a>
+                  </span>
+                </td>
+              </tr>
+              <tr role="row" data-project-id="privlock" data-category="ai backend mobile" data-skills="python flask flutter dart mysql postgresql ocr">
+                <th scope="row" role="rowheader">
+                  <span class="matrix-project-num">04</span>
+                  <span class="matrix-project-name">PrivLock AI</span>
+                  <span class="matrix-project-type">AI &amp; Privacy</span>
+                </th>
+                <td role="cell">
+                  <span class="matrix-cell-label">Frontend</span>
+                  <span class="matrix-cell-value">Flutter (Web SPA &amp; Android APK)</span>
+                </td>
+                <td role="cell">
+                  <span class="matrix-cell-label">Backend &amp; Auth</span>
+                  <span class="matrix-cell-value">Python, Flask · Tesseract OCR, Regex, spaCy NER, FAISS/TF-IDF</span>
+                </td>
+                <td role="cell">
+                  <span class="matrix-cell-label">Database</span>
+                  <span class="matrix-cell-value">PostgreSQL (prod), MySQL (local), SQLite (tests)</span>
+                </td>
+                <td role="cell">
+                  <span class="matrix-cell-label">Testing &amp; Evidence</span>
+                  <span class="matrix-cell-value">48 Flutter tests passed; 9 Python backend test modules</span>
+                </td>
+                <td role="cell" class="matrix-links-cell">
+                  <span class="matrix-cell-label">Links</span>
+                  <span class="matrix-links">
+                    <button type="button" class="text-link text-link-button" data-dialog-open="modal-privlock">
+                      Case study<span class="sr-only"> for PrivLock AI</span>
+                      <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+                    </button>
+                    <a class="text-link" href="https://privlock-ai.vercel.app" target="_blank" rel="noopener noreferrer">
+                      Live<span class="sr-only">: PrivLock AI (opens in a new tab)</span>
+                      <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg>
+                    </a>
+                    <a class="text-link" href="https://github.com/Paulson-2004/Secure_PII_Redaction_System" target="_blank" rel="noopener noreferrer">
+                      GitHub<span class="sr-only"> repository for PrivLock AI (opens in a new tab)</span>
+                      <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
+                    </a>
+                  </span>
+                </td>
+              </tr>
+              <tr role="row" data-project-id="ecotrack" data-category="fullstack backend" data-skills="python flask sqlserver html css">
+                <th scope="row" role="rowheader">
+                  <span class="matrix-project-num">05</span>
+                  <span class="matrix-project-name">EcoTrack</span>
+                  <span class="matrix-project-type">Web app</span>
+                </th>
+                <td role="cell">
+                  <span class="matrix-cell-label">Frontend</span>
+                  <span class="matrix-cell-value">Jinja2 templates, HTML, CSS</span>
+                </td>
+                <td role="cell">
+                  <span class="matrix-cell-label">Backend &amp; Auth</span>
+                  <span class="matrix-cell-value">Python, Flask · Basic session login, daily CO₂ calculator</span>
+                </td>
+                <td role="cell">
+                  <span class="matrix-cell-label">Database</span>
+                  <span class="matrix-cell-value">SQL Server (parameterized <code>pyodbc</code>)</span>
+                </td>
+                <td role="cell">
+                  <span class="matrix-cell-label">Testing &amp; Evidence</span>
+                  <span class="matrix-cell-value">Functional local verification; no automated tests</span>
+                </td>
+                <td role="cell" class="matrix-links-cell">
+                  <span class="matrix-cell-label">Links</span>
+                  <span class="matrix-links">
+                    <button type="button" class="text-link text-link-button" data-dialog-open="modal-ecotrack">
+                      Case study<span class="sr-only"> for EcoTrack</span>
+                      <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+                    </button>
+                    <a class="text-link" href="https://github.com/Paulson-2004/EcoTrack-carbon_footprint_web_app" target="_blank" rel="noopener noreferrer">
+                      GitHub<span class="sr-only"> repository for EcoTrack (opens in a new tab)</span>
+                      <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
+                    </a>
+                  </span>
+                </td>
+              </tr>
+              <tr role="row" data-project-id="college-fees" data-category="backend" data-skills="nodejs express javascript html css sqlserver">
+                <th scope="row" role="rowheader">
+                  <span class="matrix-project-num">06</span>
+                  <span class="matrix-project-name">College Fees Checker</span>
+                  <span class="matrix-project-type">Web app</span>
+                </th>
+                <td role="cell">
+                  <span class="matrix-cell-label">Frontend</span>
+                  <span class="matrix-cell-value">HTML, CSS, vanilla JS (<code>sessionStorage</code>)</span>
+                </td>
+                <td role="cell">
+                  <span class="matrix-cell-label">Backend &amp; Auth</span>
+                  <span class="matrix-cell-value">Node.js, Express · SPR + DOB lookup (unauthenticated fee GET)</span>
+                </td>
+                <td role="cell">
+                  <span class="matrix-cell-label">Database</span>
+                  <span class="matrix-cell-value">SQL Server (parameterized <code>mssql</code>)</span>
+                </td>
+                <td role="cell">
+                  <span class="matrix-cell-label">Testing &amp; Evidence</span>
+                  <span class="matrix-cell-value">Verified in source; no automated tests</span>
+                </td>
+                <td role="cell" class="matrix-links-cell">
+                  <span class="matrix-cell-label">Links</span>
+                  <span class="matrix-links">
+                    <button type="button" class="text-link text-link-button" data-dialog-open="modal-college-fees">
+                      Case study<span class="sr-only"> for College Fees Checker</span>
+                      <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+                    </button>
+                    <a class="text-link" href="https://github.com/Paulson-2004/college-fees-checker" target="_blank" rel="noopener noreferrer">
+                      GitHub<span class="sr-only"> repository for College Fees Checker (opens in a new tab)</span>
+                      <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
+                    </a>
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="project-empty" id="project-empty-state" hidden>
+          <p>No projects match the current filter.</p>
+          <button type="button" class="button button-secondary button-small" id="project-empty-clear">Show all 6 projects</button>
         </div>
 
         <div class="projects-controls reveal">
@@ -976,6 +1241,12 @@
               </div>
             </article>
           </div>
+          <div class="certs-controls reveal">
+            <button type="button" class="button button-secondary certs-toggle-btn" id="certs-toggle" aria-expanded="false" aria-controls="certificate-grid">
+              <span>Show all 7 certifications</span>
+              <svg class="icon toggle-chevron" aria-hidden="true"><use href="#icon-angle-down"/></svg>
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -1094,9 +1365,12 @@
 
   <dialog class="app-dialog dialog-lightbox" id="certificate-lightbox" aria-labelledby="certificate-lightbox-title">
     <div class="dialog-panel lightbox-panel">
-      <button class="dialog-close" type="button" data-dialog-close aria-label="Close certificate preview">
-        <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
-      </button>
+      <div class="dialog-topbar dialog-topbar-lightbox">
+        <span class="dialog-topbar-label" aria-hidden="true">Certificate</span>
+        <button class="dialog-close" type="button" data-dialog-close aria-label="Close certificate preview">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
       <div class="lightbox-stage">
         <button class="gallery-nav gallery-prev" id="cert-lb-prev" type="button" aria-label="Previous certificate">
           <svg class="icon" aria-hidden="true"><use href="#icon-chevron-left"/></svg>
@@ -1124,13 +1398,15 @@
 
   <dialog class="app-dialog" id="modal-chapterwhen" aria-labelledby="modal-chapterwhen-title">
     <div class="dialog-panel">
-      <button class="dialog-close" type="button" data-dialog-close aria-label="Close ChapterWhen case study">
-        <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
-      </button>
-      <div class="modal-tabs" role="tablist" aria-label="ChapterWhen exploration views">
-        <button class="modal-tab" type="button" role="tab" id="cw-tab-btn-gallery" aria-selected="true" aria-controls="cw-tab-gallery">Gallery (6)</button>
-        <button class="modal-tab" type="button" role="tab" id="cw-tab-btn-arch" aria-selected="false" aria-controls="cw-tab-arch" tabindex="-1">Architecture</button>
-        <button class="modal-tab" type="button" role="tab" id="cw-tab-btn-reader" aria-selected="false" aria-controls="cw-tab-reader" tabindex="-1">Reader Themes</button>
+      <div class="dialog-topbar dialog-topbar-tabs">
+        <div class="modal-tabs" role="tablist" aria-label="ChapterWhen exploration views">
+          <button class="modal-tab" type="button" role="tab" id="cw-tab-btn-gallery" aria-selected="true" aria-controls="cw-tab-gallery">Gallery (6)</button>
+          <button class="modal-tab" type="button" role="tab" id="cw-tab-btn-arch" aria-selected="false" aria-controls="cw-tab-arch" tabindex="-1">Architecture</button>
+          <button class="modal-tab" type="button" role="tab" id="cw-tab-btn-reader" aria-selected="false" aria-controls="cw-tab-reader" tabindex="-1">Reader Themes</button>
+        </div>
+        <button class="dialog-close" type="button" data-dialog-close aria-label="Close ChapterWhen case study">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
       </div>
       <div class="modal-tab-panel" id="cw-tab-gallery" role="tabpanel" aria-labelledby="cw-tab-btn-gallery">
         <figure class="dialog-gallery" data-gallery='[{"src":"img/projects/chapterwhen/chapterwhen-home.webp","width":1440,"height":900,"thumbLabel":"Landing","caption":"Home showcase featuring editorial hero and featured Web Novels","alt":"ChapterWhen homepage and featured novel view","light":true,"portrait":false},{"src":"img/projects/chapterwhen/chapterwhen-browse.webp","width":1440,"height":900,"thumbLabel":"Catalog","caption":"Filterable novel catalog with genre tags, status, and search","alt":"ChapterWhen browsable catalog interface","light":true,"portrait":false},{"src":"img/projects/chapterwhen/chapterwhen-detail.webp","width":1440,"height":900,"thumbLabel":"Novel Detail","caption":"Novel detail page with synopsis, chapter index, and bookmark controls","alt":"ChapterWhen novel detail and table of contents view","light":true,"portrait":false},{"src":"img/projects/chapterwhen/chapterwhen-reader.webp","width":1440,"height":900,"thumbLabel":"Reader","caption":"Distraction-free Bookcloth chapter reader with typography and TTS controls","alt":"ChapterWhen distraction-free chapter reader view","light":true,"portrait":false},{"src":"img/projects/chapterwhen/chapterwhen-mobile-night.webp","width":540,"height":1168,"thumbLabel":"Mobile Night","caption":"Responsive mobile reader running Night Obsidian theme","alt":"ChapterWhen mobile reader view in Night Obsidian dark theme","light":false,"portrait":true},{"src":"img/projects/chapterwhen/chapterwhen-universe.webp","width":1366,"height":900,"thumbLabel":"Lore Graph","caption":"Interactive Novel Universe lore graph with @xyflow/react and spoiler guards","alt":"ChapterWhen interactive Novel Universe lore graph","light":true,"portrait":false}]' aria-label="ChapterWhen screenshots">
@@ -1172,7 +1448,7 @@
           </div>
           <div class="arch-flow-arrow" aria-hidden="true">Browser / PWA -&gt; Next.js (Cloudflare Workers) -&gt; NestJS API (Render) -&gt; PostgreSQL (Neon)</div>
           <div class="arch-spec-box" aria-live="polite">
-            <h3 id="cw-arch-title">Next.js + React (Cloudflare Workers)</h3>
+            <p class="arch-spec-title" id="cw-arch-title">Next.js + React (Cloudflare Workers)</p>
             <p id="cw-arch-desc">App Router frontend deployed via @opennextjs/cloudflare with Tailwind CSS, offline service-worker chapter caching, IndexedDB draft recovery, Bookcloth/Folio/Classic designs, and shared TypeScript domain contracts.</p>
           </div>
         </div>
@@ -1186,7 +1462,7 @@
           </div>
           <div class="reader-excerpt" id="cw-reader-excerpt" data-reader-theme="paper">
             <div class="reader-excerpt-meta">Bookcloth Edition · Chapter 01 Preview</div>
-            <h3>The Lantern Above the Harbor</h3>
+            <p class="reader-excerpt-title">The Lantern Above the Harbor</p>
             <p>Rain traced slow silver seams down the observatory glass while the tide bell counted midnight across the lower ward. Every annotated margin in the ledger still smelled faintly of cedar and lamp oil.</p>
           </div>
         </div>
@@ -1265,9 +1541,12 @@
 
   <dialog class="app-dialog" id="modal-rewear" aria-labelledby="modal-rewear-title">
     <div class="dialog-panel">
-      <button class="dialog-close" type="button" data-dialog-close aria-label="Close ReWear project details">
-        <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
-      </button>
+      <div class="dialog-topbar">
+        <span class="dialog-topbar-label" aria-hidden="true">Case study</span>
+        <button class="dialog-close" type="button" data-dialog-close aria-label="Close ReWear project details">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
       <figure class="dialog-gallery" data-gallery='[{"src":"img/projects/rewear/rewear-homepage.webp","width":1600,"height":900,"thumbLabel":"Landing","caption":"ReWear landing experience highlighting community clothing swap flows","alt":"ReWear Clothing Exchange Marketplace landing interface","light":false,"portrait":false},{"src":"img/projects/rewear/rewear-marketplace.webp","width":1440,"height":810,"thumbLabel":"Explore","caption":"Browseable marketplace feed with category, size, and condition filters","alt":"ReWear browsable marketplace listing feed","light":false,"portrait":false},{"src":"img/projects/rewear/rewear-item-details.webp","width":1440,"height":810,"thumbLabel":"Item View","caption":"Item detail page with condition notes, estimated value, and swap request action","alt":"ReWear individual garment detail and swap request view","light":false,"portrait":false},{"src":"img/projects/rewear/rewear-admin.webp","width":1440,"height":810,"thumbLabel":"Admin","caption":"Role-based admin dashboard for listing moderation and swap oversight","alt":"ReWear administrator moderation dashboard","light":false,"portrait":false},{"src":"img/projects/rewear/rewear-faq.webp","width":1440,"height":810,"thumbLabel":"FAQ Guide","caption":"FAQ guide explaining non-monetary, direct item-for-item exchange rules","alt":"ReWear clothing exchange frequently asked questions view","light":false,"portrait":false}]' aria-label="ReWear screenshots">
         <div class="dialog-gallery-stage">
           <button class="gallery-nav gallery-prev" type="button" aria-label="Previous screenshot">
@@ -1352,9 +1631,12 @@
 
   <dialog class="app-dialog" id="modal-fingrow" aria-labelledby="modal-fingrow-title">
     <div class="dialog-panel">
-      <button class="dialog-close" type="button" data-dialog-close aria-label="Close FinGrow project details">
-        <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
-      </button>
+      <div class="dialog-topbar">
+        <span class="dialog-topbar-label" aria-hidden="true">Case study</span>
+        <button class="dialog-close" type="button" data-dialog-close aria-label="Close FinGrow project details">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
       <figure class="dialog-gallery" data-gallery='[{"src":"img/projects/fingrow/fingrow-dashboard.webp","width":1440,"height":900,"thumbLabel":"Dashboard","caption":"Unified cash-flow overview combining balances, monthly trends, and habit streaks","alt":"FinGrow personal finance and habit tracking dashboard","light":true,"portrait":false},{"src":"img/projects/fingrow/fingrow-transactions.webp","width":1440,"height":900,"thumbLabel":"Transactions","caption":"Income and expense ledger filterable across 18 built-in categories","alt":"FinGrow filterable income and expense transaction ledger","light":true,"portrait":false},{"src":"img/projects/fingrow/fingrow-habits.webp","width":1440,"height":900,"thumbLabel":"Habits","caption":"Daily financial habit tracker with streak mechanics and completion telemetry","alt":"FinGrow daily financial habit streak tracker","light":true,"portrait":false},{"src":"img/projects/fingrow/fingrow-goals.webp","width":1440,"height":900,"thumbLabel":"Savings Goals","caption":"Earmarked savings targets tracking milestone contributions over time","alt":"FinGrow earmarked savings goals view","light":true,"portrait":false},{"src":"img/projects/fingrow/fingrow-wealth.webp","width":1440,"height":900,"thumbLabel":"Net Worth","caption":"Assets vs. liabilities balance-sheet snapshot tracking net worth growth","alt":"FinGrow balance-sheet net worth overview","light":true,"portrait":false},{"src":"img/projects/fingrow/fingrow-admin.webp","width":1440,"height":900,"thumbLabel":"Admin","caption":"Role-based administration panel for account oversight and system telemetry","alt":"FinGrow admin console view","light":true,"portrait":false}]' aria-label="FinGrow screenshots">
         <div class="dialog-gallery-stage">
           <button class="gallery-nav gallery-prev" type="button" aria-label="Previous screenshot">
@@ -1440,9 +1722,12 @@
 
   <dialog class="app-dialog" id="modal-privlock" aria-labelledby="modal-privlock-title">
     <div class="dialog-panel">
-      <button class="dialog-close" type="button" data-dialog-close aria-label="Close PrivLock AI project details">
-        <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
-      </button>
+      <div class="dialog-topbar">
+        <span class="dialog-topbar-label" aria-hidden="true">Case study</span>
+        <button class="dialog-close" type="button" data-dialog-close aria-label="Close PrivLock AI project details">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
       <figure class="dialog-gallery" data-gallery='[{"src":"img/projects/privlock-ai/privlock-ai.webp","width":1440,"height":810,"thumbLabel":"Web Upload","caption":"Web scanner upload studio for images, multi-page PDFs, and plain-text files (backend allowlist)","alt":"PrivLock AI web document upload and redaction workspace","light":true,"portrait":false},{"src":"img/projects/privlock-ai/privlock-web-result.webp","width":1440,"height":810,"thumbLabel":"Redaction","caption":"Redacted output masking detected Aadhaar, PAN, email, and phone entities","alt":"PrivLock AI redacted document output preview","light":true,"portrait":false},{"src":"img/projects/privlock-ai/privlock-web-details.webp","width":1440,"height":810,"thumbLabel":"Findings","caption":"Entity breakdown showing Regex and NER classifications across scanned text","alt":"PrivLock AI detected sensitive entity breakdown","light":true,"portrait":false},{"src":"img/projects/privlock-ai/privlock-web-audit.webp","width":1440,"height":810,"thumbLabel":"Audit Log","caption":"MySQL-backed document processing history and audit trail","alt":"PrivLock AI processing audit log table","light":true,"portrait":false},{"src":"img/projects/privlock-ai/privlock-android-dashboard.webp","width":540,"height":1200,"thumbLabel":"Android Home","caption":"Flutter Android companion app for mobile document capture and redaction","alt":"PrivLock AI Flutter Android mobile home screen","light":true,"portrait":true},{"src":"img/projects/privlock-ai/privlock-android-result.webp","width":540,"height":1200,"thumbLabel":"Android Output","caption":"Mobile redaction summary and export view on Android","alt":"PrivLock AI Flutter Android redacted document summary","light":true,"portrait":true}]' aria-label="PrivLock AI screenshots">
         <div class="dialog-gallery-stage">
           <button class="gallery-nav gallery-prev" type="button" aria-label="Previous screenshot">
@@ -1529,9 +1814,12 @@
 
   <dialog class="app-dialog" id="modal-ecotrack" aria-labelledby="modal-ecotrack-title">
     <div class="dialog-panel">
-      <button class="dialog-close" type="button" data-dialog-close aria-label="Close EcoTrack project details">
-        <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
-      </button>
+      <div class="dialog-topbar">
+        <span class="dialog-topbar-label" aria-hidden="true">Case study</span>
+        <button class="dialog-close" type="button" data-dialog-close aria-label="Close EcoTrack project details">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
       <figure class="dialog-gallery" data-gallery='[{"src":"img/projects/eco-track/eco-tracker.webp","width":1600,"height":743,"thumbLabel":"Calculator","caption":"Flask web dashboard collecting commute, home energy, and lifestyle inputs","alt":"EcoTrack carbon footprint calculator input interface","light":false,"portrait":false},{"src":"img/projects/eco-track/ecotrack-result.webp","width":1440,"height":810,"thumbLabel":"Breakdown","caption":"Calculated daily carbon footprint breakdown across travel, diet, and energy with eco tips","alt":"EcoTrack emission breakdown and results summary","light":false,"portrait":false}]' aria-label="EcoTrack screenshots">
         <div class="dialog-gallery-stage">
           <button class="gallery-nav gallery-prev" type="button" aria-label="Previous screenshot">
@@ -1608,9 +1896,12 @@
 
   <dialog class="app-dialog" id="modal-college-fees" aria-labelledby="modal-college-fees-title">
     <div class="dialog-panel">
-      <button class="dialog-close" type="button" data-dialog-close aria-label="Close College Fees Checker project details">
-        <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
-      </button>
+      <div class="dialog-topbar">
+        <span class="dialog-topbar-label" aria-hidden="true">Case study</span>
+        <button class="dialog-close" type="button" data-dialog-close aria-label="Close College Fees Checker project details">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
       <figure class="dialog-gallery" data-gallery='[{"src":"img/projects/college-fees/college-fees.webp","width":1600,"height":900,"thumbLabel":"Lookup UI","caption":"Responsive Node.js and Express.js lookup flow calculating department fee totals","alt":"College Fees Checker responsive lookup application","light":true,"portrait":false}]' aria-label="College Fees Checker screenshot">
         <div class="dialog-gallery-stage">
           <button class="gallery-nav gallery-prev" type="button" aria-label="Previous screenshot" hidden>
@@ -1687,13 +1978,17 @@
 
   <dialog class="app-dialog" id="resumeModal" aria-labelledby="resume-title">
     <div class="dialog-panel">
-      <button class="dialog-close" type="button" data-dialog-close aria-label="Close resume preview">
-        <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
-      </button>
+      <div class="dialog-topbar">
+        <span class="dialog-topbar-label" aria-hidden="true">Résumé</span>
+        <button class="dialog-close" type="button" data-dialog-close aria-label="Close resume preview">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
       <div class="modal-copy resume-modal-copy">
         <p class="eyebrow">Résumé</p>
         <h2 id="resume-title">Paulson J — Résumé</h2>
         <p>Preview my résumé below or download the PDF directly.</p>
+        <p class="resume-freshness">Resume updated: <time id="resume-sync-date" datetime="2026-12-08">December 8, 2026</time></p>
         <div class="modal-actions resume-actions">
           <a class="button button-primary" href="docs/Paulson_J_Resume.pdf?v=20261208-0a1f1a" download="Paulson_J_Resume.pdf">
             <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>
@@ -1704,7 +1999,14 @@
             Open in New Tab
           </a>
         </div>
-        <div class="resume-embed-container">
+        <div class="resume-embed-container" id="resume-preview-stage" tabindex="0" role="region" aria-label="Résumé document preview" data-resume-state="idle" aria-busy="false">
+          <div class="resume-preview-status" id="resume-preview-status" role="status" aria-live="polite">
+            <span class="resume-status-loading">Loading résumé preview…</span>
+            <span class="resume-status-error">
+              Preview unavailable right now — use Download Résumé or Open in New Tab above.
+              <button type="button" class="button button-secondary button-small resume-retry-btn" id="resume-retry-btn">Retry preview</button>
+            </span>
+          </div>
           <picture>
             <source data-srcset="img/resume-preview.webp?v=20261208-0a1f1a" type="image/webp">
             <img class="media-light-surface" id="resume-preview-img" data-src="img/resume-preview.jpg?v=20261208-0a1f1a" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" alt="Paulson J Resume Preview" width="1440" height="2036" decoding="async">
@@ -1714,6 +2016,6 @@
     </div>
   </dialog>
 
-  <script src="js/custom.js?v=20261208-2" defer></script>
+  <script src="js/custom.js?v=20261208-3" defer></script>
 </body>
 </html>
