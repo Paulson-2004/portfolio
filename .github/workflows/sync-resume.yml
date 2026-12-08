@@ -75,15 +75,18 @@ jobs:
         run: |
           node scripts/resume-sync/sync-resume.mjs
 
-      - name: Verify unit and integration test suite when assets changed
+      - name: Verify resume assets and site integrity when assets changed
+        id: verify_assets
         if: steps.sync.outputs.ok == 'true' && steps.sync.outputs.changed == 'true'
         run: |
           npm run --prefix scripts/resume-sync verify
+          npm run verify:site
+          node --test scripts/tests/verify-site.test.mjs
           git diff --check
 
       - name: Commit and push updated résumé assets to main
         id: commit_push
-        if: steps.sync.outputs.ok == 'true' && steps.sync.outputs.changed == 'true' && inputs.dry_run != true
+        if: steps.sync.outputs.ok == 'true' && steps.sync.outputs.changed == 'true' && steps.verify_assets.outcome == 'success' && inputs.dry_run != true
         env:
           SHORT_VERSION: ${{ steps.sync.outputs.short_version }}
           SOURCE_UPDATED_AT: ${{ steps.sync.outputs.source_updated_at }}
@@ -134,6 +137,8 @@ jobs:
               exit 1
             fi
             npm run --prefix scripts/resume-sync verify
+            npm run verify:site
+            node --test scripts/tests/verify-site.test.mjs
           done
 
           if [[ "$pushed" != "true" ]]; then
@@ -201,6 +206,7 @@ jobs:
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           SYNC_OK: ${{ steps.sync.outputs.ok }}
+          VERIFY_OUTCOME: ${{ steps.verify_assets.outcome }}
           FAILURE_CATEGORY: ${{ steps.sync.outputs.failure_category }}
           FAILURE_REASON: ${{ steps.sync.outputs.failure_reason }}
           COMMIT_OUTCOME: ${{ steps.commit_push.outcome }}
@@ -209,7 +215,10 @@ jobs:
           script: |
             const { owner, repo } = context.repo;
             const labelName = 'resume-sync-alert';
-            const syncSucceeded = process.env.SYNC_OK === 'true' && process.env.COMMIT_OUTCOME !== 'failure';
+            const syncSucceeded =
+              process.env.SYNC_OK === 'true' &&
+              process.env.VERIFY_OUTCOME !== 'failure' &&
+              process.env.COMMIT_OUTCOME !== 'failure';
             const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
 
             try {
@@ -240,8 +249,18 @@ jobs:
                 return;
               }
 
-              const category = process.env.FAILURE_CATEGORY || (process.env.COMMIT_OUTCOME === 'failure' ? 'GIT_PUSH_ERROR' : 'SYNC_ERROR');
-              const reason = process.env.FAILURE_REASON || 'Commit or push step failed. Inspect workflow logs for details.';
+              const category =
+                process.env.FAILURE_CATEGORY ||
+                (process.env.VERIFY_OUTCOME === 'failure'
+                  ? 'SITE_INTEGRITY_ERROR'
+                  : process.env.COMMIT_OUTCOME === 'failure'
+                    ? 'GIT_PUSH_ERROR'
+                    : 'SYNC_ERROR');
+              const reason =
+                process.env.FAILURE_REASON ||
+                (process.env.VERIFY_OUTCOME === 'failure'
+                  ? 'Generated résumé assets failed site integrity checks before push. Inspect workflow logs for details.'
+                  : 'Commit or push step failed. Inspect workflow logs for details.');
               const marker = `<!-- failure-signature:${category}:${reason.slice(0, 120)} -->`;
               const title = `Reactive Resume sync failure (${category})`;
               const body = [
@@ -292,8 +311,8 @@ jobs:
               core.warning(`Unable to manage sync status alert issue: ${alertErr.message}`);
             }
 
-      - name: Fail job if synchronization or push failed
-        if: steps.sync.outputs.ok != 'true' || steps.commit_push.outcome == 'failure'
+      - name: Fail job if synchronization, verification, or push failed
+        if: steps.sync.outputs.ok != 'true' || steps.verify_assets.outcome == 'failure' || steps.commit_push.outcome == 'failure'
         run: |
           echo "Synchronization failed. Active portfolio assets were preserved." >&2
           exit 1
