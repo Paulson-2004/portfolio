@@ -587,20 +587,20 @@
 
       const ARCH_SPECS = {
         web: {
-          title: 'Next.js 16 + React 19 (Cloudflare Workers)',
-          desc: 'App Router frontend deployed via @opennextjs/cloudflare with Tailwind CSS v4, offline service-worker chapter caching, IndexedDB draft recovery, Bookcloth/Folio/Classic designs, and shared TypeScript domain contracts.',
+          title: 'Next.js + React (Cloudflare Workers)',
+          desc: 'App Router frontend deployed via @opennextjs/cloudflare with Tailwind CSS, offline service-worker chapter caching, IndexedDB draft recovery, Bookcloth/Folio/Classic designs, and shared TypeScript domain contracts.',
         },
         api: {
-          title: 'NestJS 12 REST API (Render)',
-          desc: 'Modular TypeScript monolith spanning 28 domain modules with Argon2id hashing, HttpOnly JWT sessions (optional Clerk & Cloudflare Turnstile), CSRF verification, server-side HTML sanitization, Web Push, and throttling.',
+          title: 'Modular NestJS REST API (Render)',
+          desc: 'Modular TypeScript backend monolith with Argon2id hashing, HttpOnly JWT sessions (optional Clerk & Turnstile), Origin/CSRF verification, strict DTO validation, server-side HTML sanitization, Web Push, and throttling.',
         },
         db: {
-          title: 'PostgreSQL 18 + Prisma 7 (Neon)',
-          desc: 'Relational persistence connected via Prisma 7 (@prisma/adapter-pg) enforcing 3-tier server-side spoiler gates, versioned chapters, reading progress, bookmarks, and 3-level threaded comments.',
+          title: 'PostgreSQL + Prisma (Neon)',
+          desc: 'Relational persistence accessed via Prisma (@prisma/adapter-pg) enforcing 3-tier server-side spoiler gates, versioned chapters, reading progress, bookmarks, and 3-level threaded comments.',
         },
         lore: {
-          title: 'Tiptap 3 Studio + @xyflow/react Universe',
-          desc: 'Author Studio supporting Tiptap 3 drafting, IndexedDB offline draft recovery, scheduled publishing, DOCX/PDF/EPUB/HTML/archive import, streaming multi-format export pipeline, TTS, and @xyflow/react lore maps.',
+          title: 'Tiptap Studio + @xyflow/react Universe',
+          desc: 'Author Studio supporting Tiptap rich-text drafting, IndexedDB offline draft recovery, scheduled publishing, primary DOCX/PDF import alongside feature-flagged EPUB/HTML/archive parity & export, TTS, and @xyflow/react lore maps.',
         },
       };
 
@@ -1001,11 +1001,11 @@
       });
     });
 
-    document.querySelectorAll('.skill-chip[data-skill-scroll]').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        const certFilter = chip.dataset.certFilter;
+    document.querySelectorAll('[data-skill-scroll]').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const certFilter = trigger.dataset.certFilter;
         if (certFilter) applyCertFilter(certFilter);
-        const targetSelector = chip.dataset.skillScroll;
+        const targetSelector = trigger.dataset.skillScroll;
         const target = targetSelector ? document.querySelector(targetSelector) : null;
         if (target) {
           target.scrollIntoView({
