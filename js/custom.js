@@ -1001,11 +1001,11 @@
       });
     });
 
-    document.querySelectorAll('.skill-chip[data-skill-scroll]').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        const certFilter = chip.dataset.certFilter;
+    document.querySelectorAll('[data-skill-scroll]').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const certFilter = trigger.dataset.certFilter;
         if (certFilter) applyCertFilter(certFilter);
-        const targetSelector = chip.dataset.skillScroll;
+        const targetSelector = trigger.dataset.skillScroll;
         const target = targetSelector ? document.querySelector(targetSelector) : null;
         if (target) {
           target.scrollIntoView({
