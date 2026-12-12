@@ -393,6 +393,34 @@ test('formatUtcResumeDate and updateIndexHtmlResumeRefs handle UTC boundaries, l
   );
 });
 
+test('no-JavaScript résumé fallback in the real index.html is compatible with updateIndexHtmlResumeRefs', () => {
+  const realHtml = fs.readFileSync(path.join(REAL_REPO_ROOT, 'index.html'), 'utf8');
+  const fallbackLink = /<noscript><a class="text-link hero-resume" href="\/docs\/Paulson_J_Resume\.pdf" download="Paulson_J_Resume\.pdf">[^<]+<\/a><\/noscript>/;
+  assert.match(realHtml, fallbackLink, 'index.html must keep a native <noscript> PDF download link in the hero actions');
+
+  for (const shortVersion of ['20261209-abc123', '20270101-fedcba']) {
+    const updated = updateIndexHtmlResumeRefs(realHtml, {
+      shortVersion,
+      width: 1440,
+      height: 2036,
+      updatedAtIso: '2026-12-09T00:00:00.000Z',
+    });
+    assert.match(updated, fallbackLink, 'fallback link must survive a résumé version bump unchanged');
+    assert.equal([...updated.matchAll(/href="docs\/Paulson_J_Resume\.pdf\?v=([^"]+)"/g)].length, 2);
+    assert.equal(updated.includes(`?v=${shortVersion}`), true);
+  }
+
+  // Unchanged résumé: re-applying the committed manifest values leaves index.html byte-identical.
+  const manifest = JSON.parse(fs.readFileSync(path.join(REAL_REPO_ROOT, '.github/resume-sync/manifest.json'), 'utf8'));
+  const unchanged = updateIndexHtmlResumeRefs(realHtml, {
+    shortVersion: manifest.sync.shortVersion,
+    width: manifest.artifacts.previewWebp.width,
+    height: manifest.artifacts.previewWebp.height,
+    updatedAtIso: manifest.source.updatedAt,
+  });
+  assert.equal(unchanged, realHtml);
+});
+
 test('validateImageBuffer checks alpha rejection and updateIndexHtmlResumeRefs rejects malformed markup', async () => {
   const transparentPng = await sharp({
     create: { width: 1440, height: 2037, channels: 4, background: { r: 255, g: 255, b: 255, alpha: 0 } },
