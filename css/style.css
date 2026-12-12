@@ -424,8 +424,10 @@ html:not(.js) .project-filters,
 html:not(.js) #project-filter-status,
 html:not(.js) .cert-filters,
 html:not(.js) #cert-filter-status,
-html:not(.js) .certs-controls,
-html:not(.js) button[data-dialog-open="resumeModal"]{display:none}
+html:not(.js) .certs-controls{display:none}
+/* Résumé dialog triggers need JavaScript; the <noscript> PDF link replaces them. The head script drops .js
+   after 1.5s if custom.js has not initialised, so also wait for .reveal-ready (set by custom.js) before hiding. */
+html:not(.js):not(.reveal-ready) button[data-dialog-open="resumeModal"]{display:none}
 
 .project-matrix-wrap{
   border:1px solid var(--line);border-radius:var(--radius-m);background:var(--surface);overflow-x:auto;

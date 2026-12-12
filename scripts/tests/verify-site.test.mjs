@@ -427,8 +427,8 @@ test('every résumé dialog trigger is a <button> that is hidden when JavaScript
 
   assert.match(
     css,
-    /html:not\(\.js\) button\[data-dialog-open="resumeModal"\]\s*(?:,[^{]*)?\{\s*display:\s*none\s*\}/,
-    'style.css must hide résumé dialog buttons when the js class is absent',
+    /html:not\(\.js\):not\(\.reveal-ready\) button\[data-dialog-open="resumeModal"\]\s*\{\s*display:\s*none\s*\}/,
+    'style.css must hide résumé dialog buttons only while neither .js nor .reveal-ready is present, so a slow custom.js never strands JS users',
   );
 
   // The <noscript> download link is the no-JS path; it must stay a native, unversioned PDF link.

@@ -16,7 +16,7 @@ A fast, responsive developer portfolio for **Paulson J**, a Java Full Stack Deve
 - HTML5 and CSS3 (custom design system, CSS Grid, `@starting-style`)
 - Vanilla ES6+ JavaScript (native `<dialog>`, `IntersectionObserver`, Clipboard API)
 - Inline SVG icons
-- Cloudflare Workers Builds (`https://paulsonj.me/` and `https://portfolio.jpaulson2004.workers.dev/`)
+- Cloudflare Workers Builds, served from `https://paulsonj.me/`
 
 ## Run locally
 
@@ -72,8 +72,8 @@ npm --prefix scripts/resume-sync run verify
 ## Deployment
 
 The portfolio is automatically built and deployed via Cloudflare Workers Builds on pushes to `main`.
-- **Primary URL**: `https://paulsonj.me/`
-- **Workers URL**: `https://portfolio.jpaulson2004.workers.dev/`
+- **Public URL**: `https://paulsonj.me/` is the only public hostname. The secondary `workers.dev` hostname and Version/Preview URLs are disabled in `wrangler.jsonc` (`workers_dev` and `preview_urls` are `false`).
+- **Deployment exclusions**: `.assetsignore` keeps repository tooling and metadata (`scripts/`, `.github/`, `.gitignore`, `.figma/`, `*.md`, `wrangler.jsonc`, planning files) out of the deployed asset set.
 
 ## License
 
