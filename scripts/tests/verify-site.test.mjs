@@ -56,7 +56,11 @@ function buildMinimalValidSite(tempRoot, { useDoubleQuotedGallery = false } = {}
   fs.writeFileSync(path.join(tempRoot, 'img', 'resume-preview.jpg'), 'jpg-bytes');
   fs.writeFileSync(path.join(tempRoot, 'docs', 'Paulson_J_Resume.pdf'), '%PDF-1.4');
   fs.writeFileSync(path.join(tempRoot, 'package.json'), '{"name":"tmp"}\n');
-  fs.writeFileSync(path.join(tempRoot, '.assetsignore'), 'scripts/\npackage.json\n');
+  fs.writeFileSync(path.join(tempRoot, '.assetsignore'), 'scripts/\npackage.json\n.gitignore\n.figma/\n');
+  fs.writeFileSync(
+    path.join(tempRoot, 'wrangler.jsonc'),
+    '{\n  "name": "tmp",\n  "workers_dev": false,\n  "preview_urls": false,\n  "assets": { "directory": "." }\n}\n',
+  );
   fs.writeFileSync(path.join(tempRoot, 'css', 'style.css'), '/* url("img/missing-commented.webp") */\nbody { background: url("../img/shot.webp"); }\n');
   fs.writeFileSync(path.join(tempRoot, 'js', 'custom.js'), 'console.log("ok");\n');
   fs.writeFileSync(path.join(tempRoot, 'scripts', 'helper.mjs'), 'export const x = 1;\n');
@@ -277,6 +281,27 @@ test('runSiteVerification integration checks reordered _headers, double-quoted g
   assert.equal(privacyFail.includes(firstHalf), false, 'Failure message must never echo phone digits');
   assert.equal(privacyFail.includes(secondHalf), false, 'Failure message must never echo phone digits');
 
+  // Deployment hardening: dev-tooling metadata and secondary hostnames must stay excluded/disabled.
+  fs.writeFileSync(jsPath, 'console.log("ok");\n');
+  const ignorePath = path.join(tmp, '.assetsignore');
+  fs.writeFileSync(ignorePath, 'scripts/\npackage.json\n.figma/\n');
+  const noGitignoreRes = runSiteVerification({ repoRoot: tmp, strictEol: true, platform: 'linux', minGalleries: 1, expectedProjects: 0 });
+  assert.equal(noGitignoreRes.ok, false);
+  assert.ok(noGitignoreRes.failures.some((f) => f.includes('Assetsignore') && f.includes('".gitignore"')));
+  fs.writeFileSync(ignorePath, 'scripts/\npackage.json\n.gitignore\n');
+  const noFigmaRes = runSiteVerification({ repoRoot: tmp, strictEol: true, platform: 'linux', minGalleries: 1, expectedProjects: 0 });
+  assert.ok(noFigmaRes.failures.some((f) => f.includes('Assetsignore') && f.includes('".figma/"')));
+  fs.writeFileSync(ignorePath, 'scripts/\npackage.json\n.gitignore\n.figma/\n');
+
+  const wranglerPath = path.join(tmp, 'wrangler.jsonc');
+  fs.writeFileSync(wranglerPath, '{ "name": "tmp", "assets": { "directory": "." } }\n');
+  const hostRes = runSiteVerification({ repoRoot: tmp, strictEol: true, platform: 'linux', minGalleries: 1, expectedProjects: 0 });
+  assert.equal(hostRes.ok, false);
+  assert.ok(hostRes.failures.some((f) => f.includes('Worker hostnames') && f.includes('"workers_dev": false') && f.includes('"preview_urls": false')));
+  fs.writeFileSync(wranglerPath, '{\n  // workers.dev stays off\n  "workers_dev": false,\n  "preview_urls": false\n}\n');
+  const hostOkRes = runSiteVerification({ repoRoot: tmp, strictEol: true, platform: 'linux', minGalleries: 1, expectedProjects: 0 });
+  assert.equal(hostOkRes.ok, true, `Unexpected failures: ${hostOkRes.failures.join('; ')}`);
+
   // Verify resume freshness mismatches and duplicate #resume-sync-date fail cleanly.
   fs.writeFileSync(jsPath, 'console.log("ok");\n');
   fs.writeFileSync(idxPath, origHtml.replace('December 7, 2026', 'December 1, 2026'));
@@ -388,4 +413,37 @@ test('validateProjectMatrixConsistency enforces parity and rejects mismatches, o
 test('real portfolio repository passes runSiteVerification cleanly', () => {
   const res = runSiteVerification({ repoRoot: REAL_REPO_ROOT });
   assert.equal(res.ok, true, `Unexpected failures: ${res.failures.join('; ')}`);
+});
+
+test('every résumé dialog trigger is a <button> that is hidden when JavaScript is unavailable', () => {
+  const indexHtml = fs.readFileSync(path.join(REAL_REPO_ROOT, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(REAL_REPO_ROOT, 'css', 'style.css'), 'utf8');
+
+  const triggers = [...indexHtml.matchAll(/<(\w+)\b[^>]*\bdata-dialog-open="resumeModal"[^>]*>/g)];
+  assert.ok(triggers.length >= 3, 'expected the nav, hero and contact résumé triggers');
+  for (const [, tag] of triggers) {
+    assert.equal(tag, 'button', 'résumé dialog triggers must be <button> elements so the no-JS CSS rule can hide them');
+  }
+
+  assert.match(
+    css,
+    /html:not\(\.js\) button\[data-dialog-open="resumeModal"\]\s*(?:,[^{]*)?\{\s*display:\s*none\s*\}/,
+    'style.css must hide résumé dialog buttons when the js class is absent',
+  );
+
+  // The <noscript> download link is the no-JS path; it must stay a native, unversioned PDF link.
+  assert.match(
+    indexHtml,
+    /<noscript><a [^>]*href="\/docs\/Paulson_J_Resume\.pdf"[^>]*download="Paulson_J_Resume\.pdf"[^>]*>[^<]+<\/a><\/noscript>/,
+  );
+});
+
+test('_headers Permissions-Policy keeps sensors restricted and drops the retired interest-cohort token', () => {
+  const headers = fs.readFileSync(path.join(REAL_REPO_ROOT, '_headers'), 'utf8');
+  const policy = headers.match(/^\s*Permissions-Policy:\s*(.+)$/m)?.[1] ?? '';
+  for (const feature of ['camera=()', 'microphone=()', 'geolocation=()']) {
+    assert.ok(policy.includes(feature), `Permissions-Policy must keep ${feature}`);
+  }
+  assert.equal(policy.includes('interest-cohort'), false);
+  assert.equal(/workers\.dev/.test(headers), false, '_headers must not carry rules for the retired workers.dev hostname');
 });

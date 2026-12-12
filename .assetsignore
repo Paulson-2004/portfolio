@@ -27,5 +27,9 @@ LICENSE
 wrangler.jsonc
 wrangler.toml
 
+# Dev-tooling metadata that is not part of the public site
+.gitignore
+.figma/
+
 # Internal planning files (single active resume remains live at /docs/Paulson_J_Resume.pdf)
 docs/planning/

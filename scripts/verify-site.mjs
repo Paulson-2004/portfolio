@@ -786,12 +786,27 @@ export function runSiteVerification({
     }
 
     const ignoreLines = assetsIgnore.split(/\r?\n/).map((l) => l.trim());
-    for (const requiredIgnore of ['scripts/', 'package.json']) {
+    for (const requiredIgnore of ['scripts/', 'package.json', '.gitignore', '.figma/']) {
       if (!ignoreLines.includes(requiredIgnore)) {
         reporter.fail('Assetsignore', `.assetsignore must include "${requiredIgnore}" to keep CI/tooling private.`);
       }
     }
-    reporter.pass('Assetsignore', 'scripts/ and package.json excluded from public Cloudflare assets');
+    reporter.pass('Assetsignore', 'scripts/, package.json, .gitignore and .figma/ excluded from public Cloudflare assets');
+
+    // The portfolio is served only from the custom domain; the secondary workers.dev hostname
+    // (and Version/Preview URLs) must stay disabled in the deployed Worker configuration.
+    const wranglerText = readUtf8('wrangler.jsonc');
+    if (wranglerText) {
+      const stripped = wranglerText.replace(/^\s*\/\/.*$/gm, '');
+      const notDisabled = ['workers_dev', 'preview_urls'].filter(
+        (key) => !new RegExp(`"${key}"\\s*:\\s*false\\b`).test(stripped),
+      );
+      if (notDisabled.length) {
+        reporter.fail('Worker hostnames', `wrangler.jsonc must set ${notDisabled.map((k) => `"${k}": false`).join(' and ')} so the portfolio is served only from the custom domain.`);
+      } else {
+        reporter.pass('Worker hostnames', 'wrangler.jsonc disables workers.dev and Version/Preview URLs');
+      }
+    }
   }
 
   function checkProjectMatrixConsistency() {

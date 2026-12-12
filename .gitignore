@@ -48,6 +48,7 @@ ANTIGRAVITY.md
 .gemini/
 .antigravity/
 .codex/
+.playwright-mcp/
 
 # Local planning documentation
 docs/planning/
