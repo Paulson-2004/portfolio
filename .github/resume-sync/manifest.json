@@ -4,40 +4,40 @@
     "provider": "reactive-resume",
     "resumeId": "01a212bc-0b8d-72a3-aa40-dd750c244798",
     "resumeName": "Paulson J - Master Resume",
-    "updatedAt": "2026-12-08T07:17:43.286Z",
-    "contentHash": "sha256:cf87f620a76d369705da2c97aea32d356e941228b381a51dca59ea59daeae3fb",
+    "updatedAt": "2026-12-13T02:41:22.270Z",
+    "contentHash": "sha256:e6db61eb6a3a42bfe57dc8c843afb8bd8a68ea793f718391660792de5d913a24",
     "isPublic": false
   },
   "sync": {
-    "revision": "2026-12-08T07:17:43.286Z#0a1f1a974e63",
-    "shortVersion": "20261208-0a1f1a",
-    "lastSuccessfulSyncAt": "2026-12-08T07:19:06.158Z",
-    "exportTimestamp": "2026-12-08T07:19:06.158Z",
+    "revision": "2026-12-13T02:41:22.270Z#afdac026ea34",
+    "shortVersion": "20261213-afdac0",
+    "lastSuccessfulSyncAt": "2026-12-13T02:42:23.755Z",
+    "exportTimestamp": "2026-12-13T02:42:23.755Z",
     "trigger": "workflow_dispatch"
   },
   "artifacts": {
     "pdf": {
       "path": "docs/Paulson_J_Resume.pdf",
-      "sha256": "0a1f1a974e63481d1c77a01339df6876ebfbcff5a15d026b0dc53110ba970211",
-      "bytes": 80292,
+      "sha256": "afdac026ea3437bb1a76d81431a41f177780245a689814175d313077afe51280",
+      "bytes": 80225,
       "pageCount": 1,
-      "extractedChars": 3516
+      "extractedChars": 3415
     },
     "previewWebp": {
       "path": "img/resume-preview.webp",
-      "sha256": "040aa3dc94992d6f4077cff975188b43304db183a2b9166691f76a4974050ee6",
-      "bytes": 369012,
+      "sha256": "8020aa3c99aa2b3e59bc614c2d47850ac51c257c312eb11545bd4bf206f4b52e",
+      "bytes": 361212,
       "width": 1440,
       "height": 2036,
-      "inkRatio": 0.2951
+      "inkRatio": 0.2898
     },
     "previewJpg": {
       "path": "img/resume-preview.jpg",
-      "sha256": "79852e4def9084a19a96c4570f598b891f68b9a7611db34bc197a133e56251b0",
-      "bytes": 420080,
+      "sha256": "d6e4f267257a7b87cdb3ef7ee87c614af866101992e109d660e0f1024d9047a7",
+      "bytes": 411713,
       "width": 1440,
       "height": 2036,
-      "inkRatio": 0.201
+      "inkRatio": 0.1969
     }
   }
 }
