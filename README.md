@@ -49,6 +49,27 @@ npm --prefix scripts/resume-sync test
 npm --prefix scripts/resume-sync run verify
 ```
 
+## Résumé synchronization
+
+Portfolio résumé synchronization in [`.github/workflows/sync-resume.yml`](.github/workflows/sync-resume.yml) is **manual-only** (`workflow_dispatch`). Updates made in Reactive Resume are never automatically polled or pushed to `main`, allowing explicit review and master-résumé hash approval before publishing.
+
+### Trigger via GitHub Actions UI
+
+1. Open the repository **Actions** tab on GitHub and select **Sync Reactive Resume**.
+2. Click **Run workflow** on `main`.
+3. Optionally enable:
+   - `force`: re-export the PDF and rebuild previews even if `updatedAt` is unchanged.
+   - `dry_run`: run export and integrity validation without committing updated assets to `main`.
+
+### Trigger via GitHub CLI
+
+```powershell
+gh workflow run sync-resume.yml
+# Optional inputs:
+gh workflow run sync-resume.yml -f force=true
+gh workflow run sync-resume.yml -f dry_run=true
+```
+
 ## Project structure
 
 ```text
@@ -64,7 +85,7 @@ npm --prefix scripts/resume-sync run verify
 ├── docs/                      # Authoritative PDF résumé
 ├── scripts/
 │   ├── verify-site.mjs        # Zero-dependency static integrity & CSP hash validator
-│   └── resume-sync/           # Automated Reactive Resume synchronization & tests
+│   └── resume-sync/           # Manual Reactive Resume synchronization & tests
 ├── robots.txt                 # Search-engine crawl rules
 └── sitemap.xml                # Canonical page sitemap
 ```
