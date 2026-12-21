@@ -13,6 +13,15 @@
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     const year = document.getElementById('year');
 
+    // The inline head script drops .js after 1.5s when this file has not initialised yet (slow network),
+    // which un-hides content for no-JS users. If we arrive late, restore the enhanced UI without hiding
+    // anything the visitor may already be reading: mark reveals visible first, then keep lists expanded.
+    const lateInit = !root.classList.contains('js');
+    if (lateInit) {
+      document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-visible'));
+      root.classList.add('js');
+    }
+
     if (year) year.textContent = new Date().getFullYear();
 
     const reducedMotionQuery = window.matchMedia
@@ -324,7 +333,11 @@
       });
 
       document.querySelectorAll('.nav-drawer [data-dialog-open]').forEach((trigger) => {
-        trigger.addEventListener('click', () => setMenuOpen(false));
+        trigger.addEventListener('click', (event) => {
+          // Ctrl/Cmd/Shift-clicking the résumé link opens the PDF elsewhere; keep the drawer as it was.
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          setMenuOpen(false);
+        });
       });
 
       document.addEventListener('click', (event) => {
@@ -785,10 +798,18 @@
     };
 
     document.querySelectorAll('[data-dialog-open]').forEach((trigger) => {
-      trigger.addEventListener('click', () => {
-        const targetId = trigger.getAttribute('data-dialog-open');
-        const dialog = targetId && document.getElementById(targetId);
-        if (dialog) openDialog(dialog, trigger);
+      const targetId = trigger.getAttribute('data-dialog-open');
+      const dialog = targetId && document.getElementById(targetId);
+      if (!dialog) return;
+      // Native links (e.g. the résumé PDF) keep working without this script; once enhanced they open the
+      // preview dialog, while modified clicks (new tab/window, download) keep their native behaviour.
+      if (trigger.tagName === 'A') trigger.setAttribute('aria-haspopup', 'dialog');
+      trigger.addEventListener('click', (event) => {
+        if (trigger.tagName === 'A' && (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) {
+          return;
+        }
+        event.preventDefault();
+        openDialog(dialog, trigger);
       });
     });
 
@@ -822,7 +843,7 @@
     skillCertChips.forEach((chip) => chip.setAttribute('aria-pressed', 'false'));
 
     let activeCertFilter = 'all';
-    let certExpanded = false;
+    let certExpanded = lateInit;
 
     const isMobileCertViewport = () =>
       Boolean(mobileCertQuery ? mobileCertQuery.matches : window.innerWidth <= 767);
@@ -1065,7 +1086,7 @@
       filterType: 'all',
       filterValue: 'all',
       filterLabel: '',
-      gridExpanded: false,
+      gridExpanded: lateInit,
     };
 
     const updateToggleUi = (isExpanded) => {
@@ -1304,6 +1325,41 @@
       });
     });
 
+    /* ---------- Horizontal filter bars: overflow fade cue + keep the pressed pill in view ---------- */
+    document.querySelectorAll('.filter-bar').forEach((bar) => {
+      let overflowFrame = 0;
+      const updateOverflow = () => {
+        overflowFrame = 0;
+        const max = bar.scrollWidth - bar.clientWidth;
+        if (max <= 1) {
+          bar.removeAttribute('data-overflow');
+          return;
+        }
+        const tokens = [];
+        if (bar.scrollLeft > 1) tokens.push('start');
+        if (bar.scrollLeft < max - 1) tokens.push('end');
+        bar.setAttribute('data-overflow', tokens.join(' '));
+      };
+      const scheduleOverflow = () => {
+        if (!overflowFrame) overflowFrame = window.requestAnimationFrame(updateOverflow);
+      };
+      bar.addEventListener('scroll', scheduleOverflow, { passive: true });
+      window.addEventListener('resize', scheduleOverflow, { passive: true });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleOverflow);
+      scheduleOverflow();
+      const centerPill = (event) => {
+        const pill = event.target.closest('.filter-pill');
+        if (!pill || bar.scrollWidth <= bar.clientWidth + 1) return;
+        const barRect = bar.getBoundingClientRect();
+        const pillRect = pill.getBoundingClientRect();
+        const target = bar.scrollLeft + (pillRect.left - barRect.left) - (bar.clientWidth - pillRect.width) / 2;
+        bar.scrollTo({ left: Math.max(0, target), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      };
+      // Centre the pill on press and on keyboard focus so it never sits under the faded edge.
+      bar.addEventListener('click', centerPill);
+      bar.addEventListener('focusin', centerPill);
+    });
+
     /* ---------- Phone on-demand reveal ---------- */
     const revealPhoneBtn = document.getElementById('reveal-phone-btn');
     const phoneSlot = document.getElementById('phone-slot');
@@ -1406,7 +1462,7 @@
             if (labelEl) labelEl.textContent = 'Copy';
           }, 2200);
         } else {
-          showToast(email);
+          showToast(`Copy unavailable — email: ${email}`);
         }
       });
     });

@@ -52,7 +52,7 @@
       }, 1500);
     }());
   </script>
-  <link href="css/style.css?v=20261213-1" rel="stylesheet">
+  <link href="css/style.css?v=20261221-1" rel="stylesheet">
   <title>Paulson J | Software Developer | Java &amp; Full Stack Development</title>
   <script type="application/ld+json">
   {
@@ -114,19 +114,19 @@
     ],
     "knowsAbout": [
       "Java",
-      "TypeScript",
       "JavaScript",
-      "Python",
-      "Dart",
+      "SQL",
       "React",
       "Next.js",
-      "NestJS",
       "Node.js",
+      "NestJS",
+      "Express.js",
+      "Flask",
+      "REST APIs",
       "PostgreSQL",
-      "Prisma",
       "MySQL",
       "MongoDB",
-      "Flutter"
+      "SQL Server"
     ],
     "sameAs": [
       "https://www.linkedin.com/in/paulson-j-at2004/",
@@ -219,10 +219,10 @@
             <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
           </ul>
           <span class="nav-indicator" aria-hidden="true"></span>
-          <button type="button" class="button button-secondary button-small nav-resume" data-dialog-open="resumeModal">
+          <a class="button button-secondary button-small nav-resume" href="/docs/Paulson_J_Resume.pdf" type="application/pdf" data-dialog-open="resumeModal">
             <svg class="icon" aria-hidden="true"><use href="#icon-file-text"/></svg>
             Résumé
-          </button>
+          </a>
         </div>
         <div class="nav-controls">
           <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Color theme: Dark. Switch to Light.">
@@ -252,18 +252,18 @@
             <span class="line"><span>I build software</span></span>
             <span class="line"><span>you can <em>rely</em> on.</span></span>
           </h1>
-          <p class="hero-role hero-in hd-3">Software Developer <span aria-hidden="true">|</span> Java &amp; Full Stack Development</p>
-          <p class="hero-summary hero-in hd-4">Computer Science graduate with hands-on experience building full-stack applications, REST APIs, and database-driven systems. Developing my Java backend expertise through foundational Java and object-oriented programming training, while applying practical backend engineering experience across TypeScript, JavaScript, Python, and SQL.</p>
+          <p class="hero-role hero-in hd-3"><span class="hero-role-part">Software Developer</span> <span class="hero-role-sep" aria-hidden="true">|</span> <span class="hero-role-part">Java &amp; Full Stack Development</span></p>
+          <p class="hero-summary hero-in hd-4">Computer Science graduate (B.E., 2026) building full-stack web apps, REST APIs, and database-driven systems across TypeScript, JavaScript, Python, and SQL. Developing Java backend expertise through foundational Java and object-oriented programming training.</p>
           <div class="hero-actions hero-in hd-5">
             <a class="button button-primary" href="#projects">
               View projects
               <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
             </a>
             <a class="button button-secondary" href="#contact">Contact me</a>
-            <button type="button" class="text-link text-link-button hero-resume" data-dialog-open="resumeModal">
+            <a class="text-link hero-resume" href="/docs/Paulson_J_Resume.pdf" type="application/pdf" data-dialog-open="resumeModal">
               <svg class="icon" aria-hidden="true"><use href="#icon-file-text"/></svg>
               View résumé<span class="sr-only"> of Paulson J</span>
-            </button>
+            </a>
             <noscript><a class="text-link hero-resume" href="/docs/Paulson_J_Resume.pdf" download="Paulson_J_Resume.pdf">Download résumé (PDF)</a></noscript>
           </div>
         </div>
@@ -849,7 +849,7 @@
           <article class="timeline-item reveal">
             <div class="item-meta">
               <span class="item-date">Jul 2026 – Oct 2026</span>
-              <span class="item-place">Gurugram, India — Remote</span>
+              <span class="item-place">Gurugram, Haryana, India — Remote</span>
             </div>
             <div class="timeline-card">
               <h3>Full-Stack Web Development Intern</h3>
@@ -935,7 +935,7 @@
               <span class="item-place">Karaikudi, Tamil Nadu, India — Remote</span>
             </div>
             <div class="timeline-card">
-              <h3>Website Development (HTML/CSS)</h3>
+              <h3>Website Development Intern (HTML/CSS)</h3>
               <p class="item-org">Imbed Software</p>
               <p class="item-desc">Built responsive websites using HTML and CSS.</p>
             </div>
@@ -950,33 +950,34 @@
           <p class="section-index"><span>03</span>Technical toolkit</p>
           <div class="section-head-main">
             <h2 id="skills-title">Tools I use to <em>ship.</em></h2>
-            <p class="section-lede skill-note">Select an outlined technology to filter matching project proof, or jump to verified Java and Git credentials.</p>
+            <p class="section-lede skill-note">Select a dotted chip to filter the projects that use it, or jump to verified Java and Git credentials.</p>
           </div>
         </header>
+        <div class="skills-tier reveal">
+          <h3 class="skills-tier-title">Core skills</h3>
+          <p class="skills-tier-note">The same list as my résumé — what I use with confidence.</p>
+        </div>
         <div class="skills-grid">
           <div class="skill-card reveal">
-            <h3>Languages</h3>
+            <h4>Languages</h4>
             <div class="skill-chip-list">
               <button type="button" class="skill-chip" data-skill-scroll="#certifications" data-cert-filter="java" aria-label="Java — view Java credentials">Java</button>
-              <button type="button" class="skill-chip" data-skill-key="typescript" aria-label="TypeScript — filter matching projects">TypeScript</button>
               <button type="button" class="skill-chip" data-skill-key="javascript" aria-label="JavaScript — filter matching projects">JavaScript</button>
-              <button type="button" class="skill-chip" data-skill-key="python" aria-label="Python — filter matching projects">Python</button>
-              <button type="button" class="skill-chip" data-skill-key="dart" aria-label="Dart — filter matching projects">Dart</button>
+              <span class="skill-chip skill-chip-static">SQL</span>
             </div>
           </div>
           <div class="skill-card reveal">
-            <h3>Frontend</h3>
+            <h4>Frontend</h4>
             <div class="skill-chip-list">
               <button type="button" class="skill-chip" data-skill-key="react" aria-label="React — filter matching projects">React</button>
               <button type="button" class="skill-chip" data-skill-key="nextjs" aria-label="Next.js — filter matching projects">Next.js</button>
               <button type="button" class="skill-chip" data-skill-key="tailwind" aria-label="Tailwind CSS — filter matching projects">Tailwind CSS</button>
-              <button type="button" class="skill-chip" data-skill-key="flutter" aria-label="Flutter — filter matching projects">Flutter</button>
               <button type="button" class="skill-chip" data-skill-key="html" aria-label="HTML — filter matching projects">HTML</button>
               <button type="button" class="skill-chip" data-skill-key="css" aria-label="CSS — filter matching projects">CSS</button>
             </div>
           </div>
           <div class="skill-card reveal">
-            <h3>Backend</h3>
+            <h4>Backend</h4>
             <div class="skill-chip-list">
               <button type="button" class="skill-chip" data-skill-key="nestjs" aria-label="NestJS — filter matching projects">NestJS</button>
               <button type="button" class="skill-chip" data-skill-key="nodejs" aria-label="Node.js — filter matching projects">Node.js</button>
@@ -986,31 +987,45 @@
             </div>
           </div>
           <div class="skill-card reveal">
-            <h3>Databases</h3>
+            <h4>Databases</h4>
             <div class="skill-chip-list">
               <button type="button" class="skill-chip" data-skill-key="postgresql" aria-label="PostgreSQL — filter matching projects">PostgreSQL</button>
-              <button type="button" class="skill-chip" data-skill-key="prisma" aria-label="Prisma — filter matching projects">Prisma</button>
               <button type="button" class="skill-chip" data-skill-key="mysql" aria-label="MySQL — filter matching projects">MySQL</button>
               <button type="button" class="skill-chip" data-skill-key="mongodb" aria-label="MongoDB — filter matching projects">MongoDB</button>
-              <button type="button" class="skill-chip" data-skill-key="sqlserver" aria-label="SQL Server — filter matching projects">SQL Server (SSMS)</button>
+              <button type="button" class="skill-chip" data-skill-key="sqlserver" aria-label="SQL Server — filter matching projects">SQL Server</button>
             </div>
           </div>
           <div class="skill-card reveal">
-            <h3>Tools</h3>
+            <h4>Tools</h4>
             <div class="skill-chip-list">
               <button type="button" class="skill-chip" data-skill-scroll="#certifications" data-cert-filter="gitdb" aria-label="Git &amp; GitHub — view GitHub Foundations credential">Git &amp; GitHub</button>
               <span class="skill-chip skill-chip-static">Docker</span>
               <span class="skill-chip skill-chip-static">Cloudflare Workers</span>
               <span class="skill-chip skill-chip-static">Vercel</span>
+              <span class="skill-chip skill-chip-static">SSMS</span>
             </div>
           </div>
           <div class="skill-card reveal">
-            <h3>Concepts</h3>
+            <h4>Concepts</h4>
             <div class="skill-chip-list">
               <span class="skill-chip skill-chip-static">OOP · DSA · DBMS</span>
-              <span class="skill-chip skill-chip-static">JWT · RBAC · CSRF</span>
-              <span class="skill-chip skill-chip-static">Parameterized SQL · Transactions</span>
+              <span class="skill-chip skill-chip-static">JWT Auth</span>
             </div>
+          </div>
+        </div>
+        <div class="skills-applied reveal">
+          <div class="skills-tier skills-tier-inline">
+            <h3 class="skills-tier-title">Also used in shipped projects</h3>
+            <p class="skills-tier-note">Hands-on in the work above, but not claimed as core strengths.</p>
+          </div>
+          <div class="skill-chip-list">
+            <button type="button" class="skill-chip" data-skill-key="typescript" aria-label="TypeScript — filter matching projects">TypeScript</button>
+            <button type="button" class="skill-chip" data-skill-key="python" aria-label="Python — filter matching projects">Python</button>
+            <button type="button" class="skill-chip" data-skill-key="dart" aria-label="Dart — filter matching projects">Dart</button>
+            <button type="button" class="skill-chip" data-skill-key="flutter" aria-label="Flutter — filter matching projects">Flutter</button>
+            <button type="button" class="skill-chip" data-skill-key="prisma" aria-label="Prisma — filter matching projects">Prisma</button>
+            <span class="skill-chip skill-chip-static">RBAC · CSRF</span>
+            <span class="skill-chip skill-chip-static">Parameterized SQL · Transactions</span>
           </div>
         </div>
         <aside class="skills-parity reveal" aria-labelledby="skills-parity-title">
@@ -1294,10 +1309,10 @@
                 Start a conversation
                 <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
               </a>
-              <button type="button" class="button button-secondary" data-dialog-open="resumeModal">
+              <a class="button button-secondary" href="/docs/Paulson_J_Resume.pdf" type="application/pdf" data-dialog-open="resumeModal">
                 <svg class="icon" aria-hidden="true"><use href="#icon-file-text"/></svg>
                 View résumé
-              </button>
+              </a>
             </div>
           </div>
           <address class="contact-details reveal">
@@ -1986,10 +2001,9 @@
         </button>
       </div>
       <div class="modal-copy resume-modal-copy">
-        <p class="eyebrow">Résumé</p>
         <h2 id="resume-title">Paulson J — Résumé</h2>
         <p>Preview my résumé below or download the PDF directly.</p>
-        <p class="resume-freshness">Resume updated: <time id="resume-sync-date" datetime="2026-12-13">December 13, 2026</time></p>
+        <p class="resume-freshness">Résumé updated: <time id="resume-sync-date" datetime="2026-12-13">December 13, 2026</time></p>
         <div class="modal-actions resume-actions">
           <a class="button button-primary" href="docs/Paulson_J_Resume.pdf?v=20261213-afdac0" download="Paulson_J_Resume.pdf">
             <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>
@@ -2017,6 +2031,6 @@
     </div>
   </dialog>
 
-  <script src="js/custom.js?v=20261208-3" defer></script>
+  <script src="js/custom.js?v=20261221-1" defer></script>
 </body>
 </html>

@@ -207,7 +207,7 @@ code{font-family:var(--mono)}
 .text-link-button{text-align:left}
 
 /* ---------- structural labels ---------- */
-.section-index,.hero-status,.project-meta,.item-meta,.project-stack-label,.filter-status,.skill-card h3,.subhead,.update-date,.contact-label,.hero-ledger dt,.repo-status,.hero-portrait figcaption{
+.section-index,.hero-status,.project-meta,.item-meta,.project-stack-label,.filter-status,.skill-card h4,.skills-tier-title,.subhead,.update-date,.contact-label,.hero-ledger dt,.repo-status,.hero-portrait figcaption{
   font-family:var(--mono);font-size:var(--fs-meta);font-weight:500;letter-spacing:.08em;text-transform:uppercase;
 }
 .section-index{display:flex;align-items:center;gap:12px;margin:0;color:var(--muted)}
@@ -314,7 +314,7 @@ code{font-family:var(--mono)}
   display:inline-flex;flex-wrap:wrap;gap:.5em;margin:0 0 10px;
   font:500 .8rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);
 }
-.hero-role span{color:var(--warm)}
+.hero-role-sep{color:var(--warm)}
 .hero-summary{max-width:58ch;margin:0;color:var(--muted);font-size:var(--fs-lede);line-height:1.62}
 .hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-top:clamp(16px,1.8vw,22px)}
 .hero-resume{margin-left:8px}
@@ -425,9 +425,7 @@ html:not(.js) #project-filter-status,
 html:not(.js) .cert-filters,
 html:not(.js) #cert-filter-status,
 html:not(.js) .certs-controls{display:none}
-/* Résumé dialog triggers need JavaScript; the <noscript> PDF link replaces them. The head script drops .js
-   after 1.5s if custom.js has not initialised, so also wait for .reveal-ready (set by custom.js) before hiding. */
-html:not(.js):not(.reveal-ready) button[data-dialog-open="resumeModal"]{display:none}
+/* Résumé triggers are native PDF links (always usable); custom.js upgrades them into the preview dialog. */
 
 .project-matrix-wrap{
   border:1px solid var(--line);border-radius:var(--radius-m);background:var(--surface);overflow-x:auto;
@@ -597,14 +595,27 @@ html:not(.js):not(.reveal-ready) button[data-dialog-open="resumeModal"]{display:
   counter-increment:skill-cat;display:flex;flex-direction:column;gap:10px;min-width:0;
   padding:clamp(14px,1.6vw,18px);background:var(--bg);
 }
-.skill-card h3{
+.skill-card h4{
   display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;
   padding-bottom:8px;border-bottom:1px solid var(--line);color:var(--ink);font-weight:600;line-height:1.3;
 }
-.skill-card h3::after{
+.skill-card h4::after{
   content:counter(skill-cat,decimal-leading-zero);color:var(--warm);font-weight:500;font-variant-numeric:tabular-nums;
 }
 .skill-chip-list{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+/* Two-tier toolkit: résumé-backed core skills, then project-only technologies at a quieter weight. */
+.skills-tier{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:0 0 8px}
+.skills-tier-title{margin:0;color:var(--ink)}
+.skills-tier-note{margin:0;color:var(--muted);font-size:.84rem;line-height:1.45}
+.skills-applied{
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px clamp(20px,2.6vw,36px);align-items:center;margin-top:12px;
+  padding:12px clamp(14px,1.6vw,18px);border:1px dashed var(--line-strong);border-radius:var(--radius-m);
+}
+.skills-tier-inline{flex-direction:column;align-items:flex-start;gap:2px;margin:0;max-width:25ch}
+.skills-applied .skill-chip:not(.skill-chip-static){border-color:var(--border-interactive);background:transparent}
+.skills-applied .skill-chip:not(.skill-chip-static)::before{background:var(--muted)}
+.skills-applied .skill-chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.skills-applied .skill-chip[aria-pressed="true"]::before{background:var(--on-accent)}
 .skill-chip{
   display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;
   border:1px solid var(--accent);border-radius:999px;background:var(--accent-soft);cursor:pointer;
@@ -1215,6 +1226,7 @@ html:not(.js):not(.reveal-ready) button[data-dialog-open="resumeModal"]{display:
   .updates-grid{grid-template-columns:1fr}
   .updates-list{grid-column:1}
   .skills-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .skills-applied{grid-template-columns:1fr}
   .skills-parity-grid{grid-template-columns:1fr}
   .project-card.is-featured{grid-template-columns:1fr}
   .project-card.is-featured .project-image{min-height:0;aspect-ratio:16/9.5;border-right:0;border-bottom:1px solid var(--line)}
@@ -1283,6 +1295,9 @@ html:not(.js):not(.reveal-ready) button[data-dialog-open="resumeModal"]{display:
   .hero-title{font-size:clamp(2.5rem,11.5vw,3.4rem)}
   .hero-portrait{justify-self:start;max-width:224px}
   .hero-resume{margin-left:0}
+  /* Stack the two role phrases instead of leaving a dangling "|" at the end of the first line. */
+  .hero-role{flex-direction:column;gap:2px}
+  .hero-role-sep{display:none}
   .hero-actions .button{flex:1 1 auto}
   .hero-ledger{grid-template-columns:1fr;gap:0;padding-top:6px}
   .hero-ledger>div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:baseline;padding:7px 0}
@@ -1299,6 +1314,13 @@ html:not(.js):not(.reveal-ready) button[data-dialog-open="resumeModal"]{display:
   .project-toolbar-meta{flex-wrap:wrap;justify-content:space-between;gap:10px}
   .filter-bar{min-width:0;max-width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .filter-bar::-webkit-scrollbar{display:none}
+  /* Horizontal-scroll cue: custom.js sets data-overflow="start|end" so the clipped edge fades out. */
+  .filter-bar[data-overflow]{
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fade-l,0px),#000 calc(100% - var(--fade-r,0px)),transparent 100%);
+    mask-image:linear-gradient(90deg,transparent 0,#000 var(--fade-l,0px),#000 calc(100% - var(--fade-r,0px)),transparent 100%);
+  }
+  .filter-bar[data-overflow~="start"]{--fade-l:28px}
+  .filter-bar[data-overflow~="end"]{--fade-r:36px}
   .filter-pill{flex:none}
   .project-grid{grid-template-columns:1fr}
   .project-card,.project-card.is-featured,
@@ -1331,6 +1353,8 @@ html:not(.js):not(.reveal-ready) button[data-dialog-open="resumeModal"]{display:
   .education-card .item-date{padding-top:0}
 
   .skills-grid{grid-template-columns:1fr}
+  .skills-applied{grid-template-columns:1fr;padding:14px 16px}
+  .skills-tier-inline{max-width:none}
   .skill-card{gap:12px;padding:16px}
   .skills-parity-head,.skills-parity-col{padding:16px}
   .parity-map>div{grid-template-columns:1fr;gap:4px}
