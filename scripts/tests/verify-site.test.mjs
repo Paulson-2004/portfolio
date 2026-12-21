@@ -415,23 +415,23 @@ test('real portfolio repository passes runSiteVerification cleanly', () => {
   assert.equal(res.ok, true, `Unexpected failures: ${res.failures.join('; ')}`);
 });
 
-test('every résumé dialog trigger is a <button> that is hidden when JavaScript is unavailable', () => {
+test('every résumé dialog trigger is a native PDF link that works with or without JavaScript', () => {
   const indexHtml = fs.readFileSync(path.join(REAL_REPO_ROOT, 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(REAL_REPO_ROOT, 'css', 'style.css'), 'utf8');
 
-  const triggers = [...indexHtml.matchAll(/<(\w+)\b[^>]*\bdata-dialog-open="resumeModal"[^>]*>/g)];
+  const triggers = [...indexHtml.matchAll(/<(\w+)\b([^>]*\bdata-dialog-open="resumeModal"[^>]*)>/g)];
   assert.ok(triggers.length >= 3, 'expected the nav, hero and contact résumé triggers');
-  for (const [, tag] of triggers) {
-    assert.equal(tag, 'button', 'résumé dialog triggers must be <button> elements so the no-JS CSS rule can hide them');
+  for (const [, tag, attrs] of triggers) {
+    assert.equal(tag, 'a', 'résumé triggers must be <a> elements so they still open the PDF if custom.js fails');
+    // Unversioned root-relative href: always fresh (max-age=0 on the PDF) and deliberately outside the
+    // résumé-sync contract, which rewrites exactly two versioned docs/Paulson_J_Resume.pdf?v= links.
+    assert.match(attrs, /\bhref="\/docs\/Paulson_J_Resume\.pdf"/, 'résumé trigger must link to /docs/Paulson_J_Resume.pdf');
   }
 
-  assert.match(
-    css,
-    /html:not\(\.js\):not\(\.reveal-ready\) button\[data-dialog-open="resumeModal"\]\s*\{\s*display:\s*none\s*\}/,
-    'style.css must hide résumé dialog buttons only while neither .js nor .reveal-ready is present, so a slow custom.js never strands JS users',
-  );
+  // No stylesheet rule may hide résumé triggers when the .js class is missing (script failed or was slow).
+  assert.doesNotMatch(css, /:not\(\.js\)[^{]*data-dialog-open="resumeModal"/);
 
-  // The <noscript> download link is the no-JS path; it must stay a native, unversioned PDF link.
+  // The <noscript> download link stays as the explicit no-JS download path (also pinned by the résumé-sync suite).
   assert.match(
     indexHtml,
     /<noscript><a [^>]*href="\/docs\/Paulson_J_Resume\.pdf"[^>]*download="Paulson_J_Resume\.pdf"[^>]*>[^<]+<\/a><\/noscript>/,
