@@ -8,7 +8,7 @@ A fast, responsive developer portfolio for **Paulson J**, a Java Full Stack Deve
 - Zero-framework static architecture using native HTML `<dialog>`, CSS Grid, inline SVG icons, and progressive-enhancement JavaScript
 - Accessible sticky navigation with scroll-progress hairline, smooth scrolling, mobile drawer, visible `:focus-visible` states, and `prefers-reduced-motion` support
 - Featured project showcase (**ChapterWhen**) with architecture case-study modal, progressive disclosure across 6 projects, and WebP-optimized visuals
-- Experience chronology, a two-tier technical toolkit (core skills mirror the résumé; project-only technologies are listed separately), balanced education and certification lightbox, and one-click email copy toast
+- Experience chronology, aligned full-stack skill rows, balanced education and certification lightbox, and one-click email copy toast
 - Résumé links are native PDF links that `custom.js` upgrades into a lazy-loaded preview dialog, so the résumé stays reachable when JavaScript is disabled, blocked, or slow to load
 - SEO metadata, Open Graph/Twitter tags, Schema.org JSON-LD (`Person`), `robots.txt`, and `sitemap.xml` anchored on `https://paulsonj.me/`
 

@@ -1326,39 +1326,50 @@
     });
 
     /* ---------- Horizontal filter bars: overflow fade cue + keep the pressed pill in view ---------- */
-    document.querySelectorAll('.filter-bar').forEach((bar) => {
+    const filterBars = Array.from(document.querySelectorAll('.filter-bar'));
+    if (filterBars.length) {
       let overflowFrame = 0;
-      const updateOverflow = () => {
+      const updateAllOverflows = () => {
         overflowFrame = 0;
-        const max = bar.scrollWidth - bar.clientWidth;
-        if (max <= 1) {
-          bar.removeAttribute('data-overflow');
-          return;
-        }
-        const tokens = [];
-        if (bar.scrollLeft > 1) tokens.push('start');
-        if (bar.scrollLeft < max - 1) tokens.push('end');
-        bar.setAttribute('data-overflow', tokens.join(' '));
+        // Read all bar metrics before writing attributes to avoid read/write layout thrashing.
+        const updates = filterBars.map((bar) => {
+          const max = bar.scrollWidth - bar.clientWidth;
+          if (max <= 1) return { bar, next: null };
+          const tokens = [];
+          if (bar.scrollLeft > 1) tokens.push('start');
+          if (bar.scrollLeft < max - 1) tokens.push('end');
+          return { bar, next: tokens.join(' ') || null };
+        });
+        updates.forEach(({ bar, next }) => {
+          const prev = bar.getAttribute('data-overflow');
+          if (next === null) {
+            if (prev !== null) bar.removeAttribute('data-overflow');
+          } else if (prev !== next) {
+            bar.setAttribute('data-overflow', next);
+          }
+        });
       };
       const scheduleOverflow = () => {
-        if (!overflowFrame) overflowFrame = window.requestAnimationFrame(updateOverflow);
+        if (!overflowFrame) overflowFrame = window.requestAnimationFrame(updateAllOverflows);
       };
-      bar.addEventListener('scroll', scheduleOverflow, { passive: true });
+      filterBars.forEach((bar) => {
+        bar.addEventListener('scroll', scheduleOverflow, { passive: true });
+        const centerPill = (event) => {
+          const pill = event.target.closest('.filter-pill');
+          if (!pill || bar.scrollWidth <= bar.clientWidth + 1) return;
+          const barRect = bar.getBoundingClientRect();
+          const pillRect = pill.getBoundingClientRect();
+          const target = bar.scrollLeft + (pillRect.left - barRect.left) - (bar.clientWidth - pillRect.width) / 2;
+          bar.scrollTo({ left: Math.max(0, target), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+        };
+        // Centre the pill on press and on keyboard focus so it never sits under the faded edge.
+        bar.addEventListener('click', centerPill);
+        bar.addEventListener('focusin', centerPill);
+      });
       window.addEventListener('resize', scheduleOverflow, { passive: true });
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleOverflow);
       scheduleOverflow();
-      const centerPill = (event) => {
-        const pill = event.target.closest('.filter-pill');
-        if (!pill || bar.scrollWidth <= bar.clientWidth + 1) return;
-        const barRect = bar.getBoundingClientRect();
-        const pillRect = pill.getBoundingClientRect();
-        const target = bar.scrollLeft + (pillRect.left - barRect.left) - (bar.clientWidth - pillRect.width) / 2;
-        bar.scrollTo({ left: Math.max(0, target), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-      };
-      // Centre the pill on press and on keyboard focus so it never sits under the faded edge.
-      bar.addEventListener('click', centerPill);
-      bar.addEventListener('focusin', centerPill);
-    });
+    }
 
     /* ---------- Phone on-demand reveal ---------- */
     const revealPhoneBtn = document.getElementById('reveal-phone-btn');

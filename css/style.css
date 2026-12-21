@@ -207,7 +207,7 @@ code{font-family:var(--mono)}
 .text-link-button{text-align:left}
 
 /* ---------- structural labels ---------- */
-.section-index,.hero-status,.project-meta,.item-meta,.project-stack-label,.filter-status,.skill-card h4,.skills-tier-title,.subhead,.update-date,.contact-label,.hero-ledger dt,.repo-status,.hero-portrait figcaption{
+.section-index,.hero-status,.project-meta,.item-meta,.project-stack-label,.filter-status,.skill-card h3,.subhead,.update-date,.contact-label,.hero-ledger dt,.repo-status,.hero-portrait figcaption{
   font-family:var(--mono);font-size:var(--fs-meta);font-weight:500;letter-spacing:.08em;text-transform:uppercase;
 }
 .section-index{display:flex;align-items:center;gap:12px;margin:0;color:var(--muted)}
@@ -595,27 +595,14 @@ html:not(.js) .certs-controls{display:none}
   counter-increment:skill-cat;display:flex;flex-direction:column;gap:10px;min-width:0;
   padding:clamp(14px,1.6vw,18px);background:var(--bg);
 }
-.skill-card h4{
+.skill-card h3{
   display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;
   padding-bottom:8px;border-bottom:1px solid var(--line);color:var(--ink);font-weight:600;line-height:1.3;
 }
-.skill-card h4::after{
+.skill-card h3::after{
   content:counter(skill-cat,decimal-leading-zero);color:var(--warm);font-weight:500;font-variant-numeric:tabular-nums;
 }
 .skill-chip-list{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-/* Two-tier toolkit: résumé-backed core skills, then project-only technologies at a quieter weight. */
-.skills-tier{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:0 0 8px}
-.skills-tier-title{margin:0;color:var(--ink)}
-.skills-tier-note{margin:0;color:var(--muted);font-size:.84rem;line-height:1.45}
-.skills-applied{
-  display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px clamp(20px,2.6vw,36px);align-items:center;margin-top:12px;
-  padding:12px clamp(14px,1.6vw,18px);border:1px dashed var(--line-strong);border-radius:var(--radius-m);
-}
-.skills-tier-inline{flex-direction:column;align-items:flex-start;gap:2px;margin:0;max-width:25ch}
-.skills-applied .skill-chip:not(.skill-chip-static){border-color:var(--border-interactive);background:transparent}
-.skills-applied .skill-chip:not(.skill-chip-static)::before{background:var(--muted)}
-.skills-applied .skill-chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
-.skills-applied .skill-chip[aria-pressed="true"]::before{background:var(--on-accent)}
 .skill-chip{
   display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;
   border:1px solid var(--accent);border-radius:999px;background:var(--accent-soft);cursor:pointer;
@@ -1226,7 +1213,6 @@ html:not(.js) .certs-controls{display:none}
   .updates-grid{grid-template-columns:1fr}
   .updates-list{grid-column:1}
   .skills-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .skills-applied{grid-template-columns:1fr}
   .skills-parity-grid{grid-template-columns:1fr}
   .project-card.is-featured{grid-template-columns:1fr}
   .project-card.is-featured .project-image{min-height:0;aspect-ratio:16/9.5;border-right:0;border-bottom:1px solid var(--line)}
@@ -1353,8 +1339,6 @@ html:not(.js) .certs-controls{display:none}
   .education-card .item-date{padding-top:0}
 
   .skills-grid{grid-template-columns:1fr}
-  .skills-applied{grid-template-columns:1fr;padding:14px 16px}
-  .skills-tier-inline{max-width:none}
   .skill-card{gap:12px;padding:16px}
   .skills-parity-head,.skills-parity-col{padding:16px}
   .parity-map>div{grid-template-columns:1fr;gap:4px}
