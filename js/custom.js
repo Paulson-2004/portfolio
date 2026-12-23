@@ -1377,7 +1377,7 @@
         if (!key) return;
         // Pressing the selected chip again clears the filter and stays in the toolkit.
         if (chip.getAttribute('aria-pressed') === 'true') {
-          clearToAllProjects();
+          keepInPlace(chip, clearToAllProjects);
           return;
         }
         applyProjectFilter('skill', key, chip.dataset.chipName || chip.textContent.trim());
