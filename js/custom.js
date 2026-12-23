@@ -90,12 +90,31 @@
 
     applyTheme(currentMode);
 
+    // Repaint every surface in the same frame, then cross-fade old and new where the browser supports it.
+    const switchTheme = (mode) => {
+      currentMode = mode;
+      const commit = () => {
+        root.classList.add('is-theme-switching');
+        applyTheme(currentMode);
+        void root.offsetWidth;
+        window.requestAnimationFrame(() => root.classList.remove('is-theme-switching'));
+      };
+      if (typeof document.startViewTransition !== 'function' || prefersReducedMotion()) {
+        commit();
+        return;
+      }
+      const transition = document.startViewTransition(commit);
+      // A second click skips the running transition; that rejection is expected.
+      transition.ready.catch(() => {});
+      transition.finished.catch(() => {});
+    };
+
     if (themeToggle) {
       let themeSwitchTimer = null;
       themeToggle.addEventListener('click', () => {
         const nextMode = THEME_MODES[(THEME_MODES.indexOf(currentMode) + 1) % THEME_MODES.length];
         writeStoredMode(nextMode);
-        applyTheme(nextMode);
+        switchTheme(nextMode);
         if (!prefersReducedMotion()) {
           themeToggle.classList.remove('is-switching');
           void themeToggle.offsetWidth;
@@ -143,7 +162,7 @@
       navLinks.forEach((link) => {
         const isActive = link.getAttribute('href') === `#${id}`;
         link.classList.toggle('active', isActive);
-        if (isActive) link.setAttribute('aria-current', 'page');
+        if (isActive) link.setAttribute('aria-current', 'location');
         else link.removeAttribute('aria-current');
       });
       positionNavIndicator();
@@ -307,16 +326,18 @@
 
     /* ---------- Native mobile navigation drawer ---------- */
     const navBackdrop = document.getElementById('nav-backdrop');
+    const pageRegions = Array.from(document.querySelectorAll('.skip-link, main, .site-footer'));
 
     const setMenuOpen = (open) => {
       if (!menuToggle || !navDrawer) return;
       navDrawer.classList.toggle('is-open', open);
       menuToggle.classList.toggle('is-open', open);
       menuToggle.setAttribute('aria-expanded', String(open));
-      if (navBackdrop) {
-        navBackdrop.hidden = !open;
-        navBackdrop.classList.toggle('is-open', open);
-      }
+      if (navBackdrop) navBackdrop.classList.toggle('is-open', open);
+      // Keep keyboard and screen-reader focus inside the header while the page behind it is dimmed.
+      pageRegions.forEach((region) => {
+        region.inert = open;
+      });
     };
 
     if (menuToggle && navDrawer) {
@@ -369,11 +390,13 @@
     const swapTimers = new WeakMap();
     const filterTimers = new WeakMap();
 
-    const animateMediaSwap = (imgEl) => {
+    // direction: 1 = next slide enters from the right, -1 = previous slide enters from the left.
+    const animateMediaSwap = (imgEl, direction = 0) => {
       if (!imgEl || prefersReducedMotion()) return;
       const prevTimer = swapTimers.get(imgEl);
       if (prevTimer) clearTimeout(prevTimer);
       imgEl.classList.remove('is-swapping');
+      imgEl.style.setProperty('--swap-x', `${direction * 18}px`);
       void imgEl.offsetWidth;
       imgEl.classList.add('is-swapping');
       swapTimers.set(
@@ -381,7 +404,7 @@
         setTimeout(() => {
           imgEl.classList.remove('is-swapping');
           swapTimers.delete(imgEl);
-        }, 220)
+        }, 240)
       );
     };
 
@@ -405,6 +428,14 @@
           }, 480)
         );
       });
+    };
+
+    // Collapsing a list removes height above its toggle; scroll by the same amount so the toggle stays put.
+    const keepInPlace = (el, update) => {
+      const before = el.getBoundingClientRect().top;
+      update();
+      const shift = el.getBoundingClientRect().top - before;
+      if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: 'instant' });
     };
 
     const hydrateLazyMedia = (dialog) => {
@@ -546,9 +577,16 @@
         if (lbTitle) lbTitle.textContent = 'Certificate preview';
       }
       if (!document.querySelector('dialog[open]')) {
+        // Releasing the scroll lock can briefly shorten the page and clamp the position near its end.
+        const lockedY = window.scrollY;
         document.body.classList.remove('is-dialog-open');
+        if (window.scrollY !== lockedY) window.scrollTo({ top: lockedY, behavior: 'instant' });
       }
-      const trigger = dialogTriggers.get(dialog);
+      let trigger = dialogTriggers.get(dialog);
+      // A dialog opened from the mobile drawer closes that drawer, so return focus to its toggle instead.
+      if (trigger && menuToggle && navDrawer && navDrawer.contains(trigger) && window.innerWidth <= 991) {
+        trigger = menuToggle;
+      }
       if (trigger && typeof trigger.focus === 'function') {
         trigger.focus();
       }
@@ -586,10 +624,11 @@
       const index = ((nextIndex % total) + total) % total;
       const slide = state.slides[index];
       const changed = state.index !== index;
+      const direction = nextIndex > state.index ? 1 : -1;
       state.index = index;
 
       if (state.imgEl) {
-        if (shouldAnimate && changed) animateMediaSwap(state.imgEl);
+        if (shouldAnimate && changed) animateMediaSwap(state.imgEl, direction);
         state.imgEl.src = slide.src;
         state.imgEl.alt = slide.alt || '';
         if (slide.width) state.imgEl.setAttribute('width', String(slide.width));
@@ -763,6 +802,7 @@
           archNodes.forEach((btn) => btn.setAttribute('aria-pressed', String(btn === nodeBtn)));
           if (archTitle) archTitle.textContent = spec.title;
           if (archDesc) archDesc.textContent = spec.desc;
+          animateMediaSwap(archTitle && archTitle.closest('.arch-spec-box'));
         });
       });
 
@@ -793,6 +833,9 @@
         ensureGalleryInitialized(galleryEl);
       });
       if (trigger) dialogTriggers.set(dialog, trigger);
+      if (!document.body.classList.contains('is-dialog-open')) {
+        root.style.setProperty('--scrollbar-comp', `${Math.max(0, window.innerWidth - root.clientWidth)}px`);
+      }
       document.body.classList.add('is-dialog-open');
       if (!dialog.open) dialog.showModal();
     };
@@ -841,6 +884,32 @@
 
     skillKeyChips.forEach((chip) => chip.setAttribute('aria-pressed', 'false'));
     skillCertChips.forEach((chip) => chip.setAttribute('aria-pressed', 'false'));
+
+    // Show how much evidence sits behind each chip, counted from the project and certificate cards themselves.
+    const labelChipCount = (chip, count, noun) => {
+      if (!count) return;
+      const name = chip.textContent.trim();
+      chip.dataset.chipName = name;
+      const badge = document.createElement('span');
+      badge.className = 'skill-chip-count';
+      badge.textContent = String(count);
+      const hint = document.createElement('span');
+      hint.className = 'sr-only';
+      hint.textContent = ` matching ${noun}${count === 1 ? '' : 's'}`;
+      // The accessible name now comes from the content, so it always matches what is on screen.
+      chip.append(' ', badge, hint);
+      chip.removeAttribute('aria-label');
+    };
+    const countTokens = (selector, attribute, token) =>
+      Array.from(document.querySelectorAll(selector)).filter((el) =>
+        (el.dataset[attribute] || '').toLowerCase().split(/\s+/).includes(token)
+      ).length;
+    skillKeyChips.forEach((chip) => {
+      labelChipCount(chip, countTokens('.project-card', 'skills', chip.dataset.skillKey.toLowerCase()), 'project');
+    });
+    skillCertChips.forEach((chip) => {
+      labelChipCount(chip, countTokens('.certificate-card', 'certCategory', chip.dataset.certFilter.toLowerCase()), 'certificate');
+    });
 
     let activeCertFilter = 'all';
     let certExpanded = lateInit;
@@ -920,7 +989,9 @@
     if (certsToggle && certGrid) {
       certsToggle.addEventListener('click', () => {
         certExpanded = !certExpanded;
-        renderCertificates({ animate: false });
+        const render = () => renderCertificates({ animate: false });
+        if (certExpanded) render();
+        else keepInPlace(certsToggle, render);
       });
     }
 
@@ -962,7 +1033,9 @@
       const image = btn.querySelector('img');
       if (!image) return;
 
-      if (shouldAnimate && prevIndex !== activeCertIndex) animateMediaSwap(lightboxImage);
+      if (shouldAnimate && prevIndex !== activeCertIndex) {
+        animateMediaSwap(lightboxImage, nextIndex > prevIndex ? 1 : -1);
+      }
       lightboxImage.src = image.currentSrc || image.src;
       lightboxImage.alt = `Larger view of ${title}`;
       lightboxImage.classList.toggle('media-light-surface', image.classList.contains('media-light-surface'));
@@ -1201,7 +1274,7 @@
         projectActiveSkill.hidden = !showSkillPill;
         if (showSkillPill) {
           if (projectActiveSkillLabel) projectActiveSkillLabel.textContent = `Skill: ${projectState.filterLabel}`;
-          projectActiveSkill.setAttribute('aria-label', `Clear ${projectState.filterLabel} skill filter`);
+          projectActiveSkill.setAttribute('aria-label', `Skill: ${projectState.filterLabel} — clear filter`);
         }
       }
 
@@ -1209,7 +1282,8 @@
         if (matchedCards.length === 0) {
           projectFilterStatus.textContent = 'Showing 0 matching projects';
         } else if (projectState.filterType === 'skill') {
-          projectFilterStatus.textContent = `Showing ${matchedCards.length} project${matchedCards.length === 1 ? '' : 's'} using ${projectState.filterLabel}`;
+          // The skill itself is named by the clear-filter pill beside this status.
+          projectFilterStatus.textContent = `Showing ${matchedCards.length} of ${projectCards.length} projects`;
         } else if (projectState.filterType === 'domain') {
           projectFilterStatus.textContent = `Showing ${matchedCards.length} of ${projectCards.length} projects`;
         } else if (isMatrix) {
@@ -1267,7 +1341,9 @@
       } else {
         projectsToggle.addEventListener('click', () => {
           projectState.gridExpanded = !projectState.gridExpanded;
-          renderProjectsView({ animate: false, highlightSkill: false });
+          const render = () => renderProjectsView({ animate: false, highlightSkill: false });
+          if (projectState.gridExpanded) render();
+          else keepInPlace(projectsToggle, render);
         });
       }
     }
@@ -1281,7 +1357,7 @@
         const nextView = btn.dataset.projectView === 'matrix' ? 'matrix' : 'grid';
         if (projectState.view === nextView) return;
         projectState.view = nextView;
-        renderProjectsView({ animate: false, highlightSkill: false });
+        renderProjectsView({ animate: true, highlightSkill: false });
       });
     });
 
@@ -1299,7 +1375,13 @@
       chip.addEventListener('click', () => {
         const key = chip.dataset.skillKey;
         if (!key) return;
-        applyProjectFilter('skill', key, chip.textContent.trim());
+        // Pressing the selected chip again clears the filter and stays in the toolkit.
+        if (chip.getAttribute('aria-pressed') === 'true') {
+          keepInPlace(chip, clearToAllProjects);
+          return;
+        }
+        applyProjectFilter('skill', key, chip.dataset.chipName || chip.textContent.trim());
+        if (projectActiveSkill) projectActiveSkill.focus({ preventScroll: true });
         const targetSection = document.getElementById('projects');
         if (targetSection) {
           targetSection.scrollIntoView({
@@ -1313,7 +1395,15 @@
     document.querySelectorAll('[data-skill-scroll]').forEach((trigger) => {
       trigger.addEventListener('click', () => {
         const certFilter = trigger.dataset.certFilter;
-        if (certFilter) applyCertFilter(certFilter);
+        if (trigger.getAttribute('aria-pressed') === 'true') {
+          applyCertFilter('all');
+          return;
+        }
+        if (certFilter) {
+          applyCertFilter(certFilter);
+          const pressedPill = certFilterBtns.find((btn) => btn.getAttribute('aria-pressed') === 'true');
+          if (pressedPill) pressedPill.focus({ preventScroll: true });
+        }
         const targetSelector = trigger.dataset.skillScroll;
         const target = targetSelector ? document.querySelector(targetSelector) : null;
         if (target) {
