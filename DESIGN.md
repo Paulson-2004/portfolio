@@ -84,7 +84,8 @@ Each animation shows where the reader is, what changed, or what they just did.
 - Hero: the mount rises, the portrait and text settle, all within 750ms.
 - Scrolling: short reveals, and the timeline spine follows the reading position.
 - Hover: cards lift 3px, screenshots scale by under 2%, buttons change tone. Pressed controls shrink to 97%.
-- Changes: the nav marker and the Grid/Matrix thumb slide, filtered cards enter in order, dialogs rise 14px, the theme cross-fades in 220ms and never swallows a second click.
+- Changes: the nav marker and the Grid/Matrix thumb slide, filtered cards enter in order, dialogs rise 14px, the theme cross-fades in 220ms.
+- Theme button: the cross-fade overlay covers the page while it runs, so a press or release can land on the page instead of the button. `js/custom.js` activates the button on release in that case, so quick repeated presses each count once. Other controls do not respond until the fade ends. `scripts/tests/theme-toggle.test.mjs` covers this.
 - Nothing loops except the résumé loading bar. No parallax, springs or scroll hijacking.
 - CSS and browser APIs only. Hover lift uses `translate` and `scale`, because `transform` belongs to the reveals.
 - Everything is off under `prefers-reduced-motion`. Keep its transition duration at `0s`: at `1ms` every property of every element animates and scripts measure a moving layout.

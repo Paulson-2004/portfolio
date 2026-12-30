@@ -125,15 +125,24 @@
       });
     }
 
-    // While the cross-fade runs, its overlay takes the clicks and reports them on the root element.
-    // Pass on the ones aimed at the toggle, so quick repeated theme changes are never lost.
+    // The cross-fade overlay covers the page, so a press or release during it lands on the root element
+    // and the button gets no click. Activate it on release when either half of the press was covered.
     if (themeToggle) {
-      document.addEventListener('click', (event) => {
-        if (event.target !== root) return;
+      let pressTarget = null;
+      const overToggle = (event) => {
         const box = themeToggle.getBoundingClientRect();
-        const inside =
-          event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
-        if (inside) themeToggle.click();
+        return (
+          event.button === 0 &&
+          event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom
+        );
+      };
+      document.addEventListener('pointerdown', (event) => {
+        pressTarget = overToggle(event) ? event.target : null;
+      });
+      document.addEventListener('pointerup', (event) => {
+        const covered = pressTarget && (pressTarget === root || event.target === root);
+        pressTarget = null;
+        if (covered && overToggle(event)) themeToggle.click();
       });
     }
 
