@@ -786,12 +786,12 @@ export function runSiteVerification({
     }
 
     const ignoreLines = assetsIgnore.split(/\r?\n/).map((l) => l.trim());
-    for (const requiredIgnore of ['scripts/', 'package.json', '.gitignore', '.figma/']) {
+    for (const requiredIgnore of ['scripts/', 'package.json', '.gitignore', '.figma/', '*.md']) {
       if (!ignoreLines.includes(requiredIgnore)) {
         reporter.fail('Assetsignore', `.assetsignore must include "${requiredIgnore}" to keep CI/tooling private.`);
       }
     }
-    reporter.pass('Assetsignore', 'scripts/, package.json, .gitignore and .figma/ excluded from public Cloudflare assets');
+    reporter.pass('Assetsignore', 'scripts/, package.json, .gitignore, .figma/ and Markdown docs excluded from public Cloudflare assets');
 
     // The portfolio is served only from the custom domain; the secondary workers.dev hostname
     // (and Version/Preview URLs) must stay disabled in the deployed Worker configuration.

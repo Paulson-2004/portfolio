@@ -56,7 +56,7 @@ function buildMinimalValidSite(tempRoot, { useDoubleQuotedGallery = false } = {}
   fs.writeFileSync(path.join(tempRoot, 'img', 'resume-preview.jpg'), 'jpg-bytes');
   fs.writeFileSync(path.join(tempRoot, 'docs', 'Paulson_J_Resume.pdf'), '%PDF-1.4');
   fs.writeFileSync(path.join(tempRoot, 'package.json'), '{"name":"tmp"}\n');
-  fs.writeFileSync(path.join(tempRoot, '.assetsignore'), 'scripts/\npackage.json\n.gitignore\n.figma/\n');
+  fs.writeFileSync(path.join(tempRoot, '.assetsignore'), 'scripts/\npackage.json\n.gitignore\n.figma/\n*.md\n');
   fs.writeFileSync(
     path.join(tempRoot, 'wrangler.jsonc'),
     '{\n  "name": "tmp",\n  "workers_dev": false,\n  "preview_urls": false,\n  "assets": { "directory": "." }\n}\n',
@@ -292,6 +292,9 @@ test('runSiteVerification integration checks reordered _headers, double-quoted g
   const noFigmaRes = runSiteVerification({ repoRoot: tmp, strictEol: true, platform: 'linux', minGalleries: 1, expectedProjects: 0 });
   assert.ok(noFigmaRes.failures.some((f) => f.includes('Assetsignore') && f.includes('".figma/"')));
   fs.writeFileSync(ignorePath, 'scripts/\npackage.json\n.gitignore\n.figma/\n');
+  const noMarkdownRes = runSiteVerification({ repoRoot: tmp, strictEol: true, platform: 'linux', minGalleries: 1, expectedProjects: 0 });
+  assert.ok(noMarkdownRes.failures.some((f) => f.includes('Assetsignore') && f.includes('"*.md"')));
+  fs.writeFileSync(ignorePath, 'scripts/\npackage.json\n.gitignore\n.figma/\n*.md\n');
 
   const wranglerPath = path.join(tmp, 'wrangler.jsonc');
   fs.writeFileSync(wranglerPath, '{ "name": "tmp", "assets": { "directory": "." } }\n');
