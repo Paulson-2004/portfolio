@@ -32,7 +32,7 @@ jobs:
         run: npm run verify:site
 
       - name: Run site integrity unit tests
-        run: node --test scripts/tests/verify-site.test.mjs
+        run: node --test scripts/tests/verify-site.test.mjs scripts/tests/theme-toggle.test.mjs
 
       - name: Install Poppler PDF renderer and resume-sync dependencies
         run: |
