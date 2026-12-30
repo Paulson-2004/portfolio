@@ -51,7 +51,7 @@
       }, 1500);
     }());
   </script>
-  <link href="css/style.css?v=20261230-1" rel="stylesheet">
+  <link href="css/style.css?v=20261230-2" rel="stylesheet">
   <title>Paulson J | Software Developer | Java &amp; Full Stack Development</title>
   <script type="application/ld+json">
   {
@@ -211,7 +211,7 @@
             <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
           </ul>
           <span class="nav-indicator" aria-hidden="true"></span>
-          <a class="button button-secondary button-small nav-resume" href="/docs/Paulson_J_Resume.pdf" type="application/pdf" data-dialog-open="resumeModal">Résumé</a>
+          <a class="button button-primary button-small nav-resume" href="/docs/Paulson_J_Resume.pdf" type="application/pdf" data-dialog-open="resumeModal">Résumé</a>
         </div>
         <div class="nav-controls">
           <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Color theme: Dark. Switch to Light.">
@@ -237,29 +237,31 @@
         <div class="hero-copy">
           <h1 id="hero-title" class="hero-title hero-in">
             <span class="hero-name">Paulson J</span>
-            <span class="hero-statement">I build web applications, the APIs behind them and the databases underneath.</span>
+            <span class="hero-role">Software Developer, Java &amp; Full Stack Development</span>
           </h1>
           <div class="hero-intro hero-in hd-2">
-            <p class="hero-role">Software Developer, Java &amp; Full Stack Development</p>
-            <p class="hero-summary">I graduated in Computer Science and Engineering in 2026. My projects are written in TypeScript, JavaScript, Python and SQL, and I am building my Java backend skills on foundational Java and object-oriented programming training.</p>
-            <p class="hero-status">Open to entry-level Java backend and full-stack roles.</p>
-            <div class="hero-actions">
-              <a class="button button-primary" href="#projects">View projects</a>
-              <a class="button button-secondary" href="#contact">Contact me</a>
-              <a class="text-link hero-resume" href="/docs/Paulson_J_Resume.pdf" type="application/pdf" data-dialog-open="resumeModal">View résumé<span class="sr-only"> of Paulson J</span></a>
-              <noscript><a class="text-link hero-resume" href="/docs/Paulson_J_Resume.pdf" download="Paulson_J_Resume.pdf">Download résumé (PDF)</a></noscript>
-            </div>
+            <p class="hero-statement">I build web applications, the APIs behind them and the databases underneath.</p>
+            <p class="hero-summary">I graduated in Computer Science and Engineering in 2026. My projects are written in TypeScript, JavaScript, Python and SQL, and I am building my Java backend skills on foundational Java and OOP training.</p>
+          </div>
+          <div class="hero-actions hero-in hd-3">
+            <a class="button button-primary" href="#projects">View projects</a>
+            <a class="button button-secondary" href="#contact">Contact me</a>
+            <a class="button button-quiet hero-resume" href="/docs/Paulson_J_Resume.pdf" type="application/pdf" data-dialog-open="resumeModal">View résumé<span class="sr-only"> of Paulson J</span></a>
+            <noscript><a class="text-link hero-resume" href="/docs/Paulson_J_Resume.pdf" download="Paulson_J_Resume.pdf">Download résumé (PDF)</a></noscript>
           </div>
         </div>
         <figure class="hero-portrait">
-          <picture>
-            <source srcset="img/profile-sm.webp 600w, img/profile.webp 900w" sizes="(max-width: 767px) 132px, (max-width: 991px) 300px, 400px" width="600" height="667" type="image/webp">
-            <img src="img/profile.png" alt="Paulson J, wearing glasses and a grey suit" width="900" height="1000" fetchpriority="high" decoding="async">
-          </picture>
+          <div class="hero-mount">
+            <picture>
+              <source srcset="img/profile-sm.webp 600w, img/profile.webp 900w" sizes="(max-width: 767px) 140px, (max-width: 991px) 260px, 370px" width="600" height="667" type="image/webp">
+              <img src="img/profile.png" alt="Paulson J, wearing glasses and a grey suit" width="900" height="1000" fetchpriority="high" decoding="async">
+            </picture>
+          </div>
+          <figcaption class="hero-status">Open to entry-level Java backend and full-stack roles</figcaption>
         </figure>
       </div>
       <div class="container hero-facts">
-        <dl class="hero-ledger hero-in hd-3">
+        <dl class="hero-ledger hero-in hd-4">
           <div>
             <dt>Based in</dt>
             <dd>Dharapuram, Tamil Nadu, India</dd>
@@ -332,8 +334,8 @@
                 <li>Tailwind CSS</li>
               </ul>
               <div class="project-links">
-                <button type="button" class="case-link" data-dialog-open="modal-chapterwhen">Architecture and case study</button>
-                <a class="text-link" href="https://www.chapterwhen.app" target="_blank" rel="noopener noreferrer">
+                <button type="button" class="button button-primary case-link" data-dialog-open="modal-chapterwhen">Architecture and case study</button>
+                <a class="button button-secondary" href="https://www.chapterwhen.app" target="_blank" rel="noopener noreferrer">
                   <span>Live platform<span class="sr-only">: ChapterWhen (opens in a new tab)</span></span>
                   <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg>
                 </a>
@@ -738,7 +740,7 @@
     </section>
 
     <section class="section" id="experience" aria-labelledby="experience-title">
-      <div class="container">
+      <div class="container journey">
         <header class="section-head reveal">
           <h2 id="experience-title">Career journey</h2>
           <p class="section-lede">Five internships in web, mobile and IoT development.</p>
@@ -840,7 +842,7 @@
       <div class="container">
         <header class="section-head reveal">
           <h2 id="skills-title">Technical toolkit</h2>
-          <p class="section-lede">Select an underlined technology to see the projects that use it. Java and Git open the matching certificates.</p>
+          <p class="section-lede">Select an outlined technology to see the projects that use it. Java and Git open the matching certificates.</p>
         </header>
         <div class="skills-grid">
           <div class="skill-card reveal">
@@ -913,7 +915,7 @@
               </div>
             </div>
             <div class="skills-parity-col">
-              <h4>Backend work I have shipped, and the closest concept in Java or Spring</h4>
+              <h4 class="parity-head"><span>Backend work I have shipped</span><span class="sr-only">, and the </span><span>Closest concept in Java or Spring</span></h4>
               <dl class="parity-map">
                 <div>
                   <dt>NestJS DI and service layers</dt>
@@ -954,7 +956,7 @@
       </div>
     </section>
 
-    <section class="section section-alt" id="education" aria-labelledby="education-title">
+    <section class="section" id="education" aria-labelledby="education-title">
       <div class="container">
         <header class="section-head reveal">
           <h2 id="education-title">Education and certifications</h2>
@@ -1125,7 +1127,7 @@
       </div>
     </section>
 
-    <section class="section section-updates" id="updates" aria-labelledby="updates-title">
+    <section class="section section-alt section-updates" id="updates" aria-labelledby="updates-title">
       <div class="container updates-grid">
         <header class="section-head section-head-compact reveal">
           <h2 id="updates-title">Recent updates</h2>
@@ -1153,7 +1155,7 @@
       <div class="container">
         <div class="contact-grid">
           <div class="contact-main reveal">
-            <h2 id="contact-title">Hiring for a Java backend or full-stack role?</h2>
+            <h2 id="contact-title">Hiring for a Java backend or <span class="nowrap">full-stack</span> role?</h2>
             <p>I am looking for an entry-level position as a Software Developer, Java Backend Developer or Full Stack Developer. Email is the best way to reach me.</p>
             <div class="contact-cta-row">
               <a class="button button-primary" href="mailto:jpaulson2004@gmail.com?subject=Portfolio%20Enquiry">Email me</a>
@@ -1876,6 +1878,6 @@
     </div>
   </dialog>
 
-  <script src="js/custom.js?v=20261230-1" defer></script>
+  <script src="js/custom.js?v=20261230-2" defer></script>
 </body>
 </html>
