@@ -125,6 +125,18 @@
       });
     }
 
+    // While the cross-fade runs, its overlay takes the clicks and reports them on the root element.
+    // Pass on the ones aimed at the toggle, so quick repeated theme changes are never lost.
+    if (themeToggle) {
+      document.addEventListener('click', (event) => {
+        if (event.target !== root) return;
+        const box = themeToggle.getBoundingClientRect();
+        const inside =
+          event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+        if (inside) themeToggle.click();
+      });
+    }
+
     if (colorSchemeQuery) {
       const handleSystemThemeChange = () => {
         if (currentMode === 'system') applyTheme('system');
@@ -139,7 +151,7 @@
     /* ---------- Active section + scroll progress hairline ---------- */
     let activeLinkId = '';
 
-    // Slides a hairline under the active desktop nav link using transforms only.
+    // Slides the tinted marker behind the active desktop nav link and matches its width.
     const positionNavIndicator = () => {
       if (!navIndicator) return;
       const activeLink = navLinks.find((link) => link.classList.contains('active'));
@@ -147,10 +159,8 @@
       if (!activeLink || !parent || window.innerWidth <= 991) return;
       const parentRect = parent.getBoundingClientRect();
       const linkRect = activeLink.getBoundingClientRect();
-      const inset = 12;
-      const x = linkRect.left - parentRect.left + inset;
-      const width = Math.max(1, linkRect.width - inset * 2);
-      navIndicator.style.transform = `translateX(${x.toFixed(1)}px) scaleX(${width.toFixed(1)})`;
+      navIndicator.style.transform = `translateX(${(linkRect.left - parentRect.left).toFixed(1)}px)`;
+      navIndicator.style.width = `${linkRect.width.toFixed(1)}px`;
       if (!navIndicator.classList.contains('is-ready')) {
         window.requestAnimationFrame(() => navIndicator.classList.add('is-ready'));
       }
@@ -256,6 +266,11 @@
       document.fonts.ready.then(() => {
         scheduleMeasureLayout(false);
       });
+    }
+    // Web fonts and breakpoints change the width of the links without changing the page height.
+    if (navIndicator && 'ResizeObserver' in window) {
+      const navWidthObserver = new ResizeObserver(() => positionNavIndicator());
+      navLinks.forEach((link) => navWidthObserver.observe(link));
     }
     document.querySelectorAll('.timeline-details').forEach((details) => {
       details.addEventListener('toggle', () => {
